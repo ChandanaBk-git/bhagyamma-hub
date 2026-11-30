@@ -12,28 +12,27 @@ const productSchema = new mongoose.Schema(
       trim: true,
     },
 
-    
-productName: {
-  type: String,
-  required: true,
-  trim: true,
-},
+    isFeatured: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
 
-// SEO: URL-friendly product name
-slug: {
-  type: String,
-  trim: true,
-  lowercase: true,
-  default: "",
-},
-
+    // SEO: URL-friendly product name
+    slug: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      default: "",
+    },
 
     parentCategory: {
-  type: mongoose.Schema.Types.ObjectId,
-  ref: "Category",
-  required: false,
-  default: null,
-},
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Category",
+      required: false,
+      default: null,
+    },
+
     // Existing category field — preserve old products
     category: {
       type: String,
@@ -151,18 +150,16 @@ slug: {
     // =================================================
 
     images: {
-  type: [String],
-
-  validate: {
-    validator: function (value) {
-      return Array.isArray(value) && value.length <= 5;
+      type: [String],
+      validate: {
+        validator: function (value) {
+          return Array.isArray(value) && value.length <= 5;
+        },
+        message: "Maximum 5 images are allowed.",
+      },
+      default: [],
     },
 
-    message: "Maximum 5 images are allowed.",
-  },
-
-  default: [],
-},
     // =================================================
     // STATUS
     // =================================================

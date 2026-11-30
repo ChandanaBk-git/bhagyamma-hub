@@ -34,85 +34,48 @@ const getUser = () => {
   try {
     const stored =
       localStorage.getItem("packagingUser") ||
-      sessionStorage.getItem("packagingUser");
+      sessionStorage.getItem("packagingUser") ||
+      localStorage.getItem("user") ||
+      sessionStorage.getItem("user");
 
-    return stored
-      ? JSON.parse(stored)
-      : {};
+    return stored ? JSON.parse(stored) : {};
   } catch (error) {
-    console.error(
-      "PACKAGING PROFILE PARSE ERROR:",
-      error
-    );
-
+    console.error("PACKAGING PROFILE PARSE ERROR:", error);
     return {};
   }
 };
 
 const formatDate = (value) => {
-  if (!value) {
-    return "Not available";
-  }
-
+  if (!value) return "Not available";
   const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Not available";
 
-  if (Number.isNaN(date.getTime())) {
-    return "Not available";
-  }
-
-  return date.toLocaleDateString(
-    "en-IN",
-    {
-      day: "2-digit",
-      month: "long",
-      year: "numeric",
-    }
-  );
+  return date.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
 };
 
 const formatDateTime = (value) => {
-  if (!value) {
-    return "Not available";
-  }
-
+  if (!value) return "Not available";
   const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Not available";
 
-  if (Number.isNaN(date.getTime())) {
-    return "Not available";
-  }
-
-  return date.toLocaleString(
-    "en-IN",
-    {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    }
-  );
+  return date.toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 };
 
 const getInitials = (name = "") => {
-  const parts = String(name)
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-
-  if (!parts.length) {
-    return "P";
-  }
-
-  if (parts.length === 1) {
-    return parts[0]
-      .charAt(0)
-      .toUpperCase();
-  }
-
-  return (
-    parts[0].charAt(0) +
-    parts[parts.length - 1].charAt(0)
-  ).toUpperCase();
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "P";
+  if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+  return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
 };
 
 /* -------------------------------------------------------------------------- */
@@ -122,187 +85,94 @@ const getInitials = (name = "") => {
 const Profile = () => {
   const navigate = useNavigate();
 
-  const user = useMemo(
-    () => getUser(),
-    []
-  );
-
-  const initials = getInitials(
-    user?.name
-  );
-
-  const isActive =
-    user?.isActive !== false;
+  const user = useMemo(() => getUser(), []);
+  const initials = getInitials(user?.name);
+  const isActive = user?.isActive !== false;
 
   return (
     <Stack
-      spacing={{
-        xs: 1.5,
-        sm: 2.5,
-      }}
+      spacing={1.75}
       sx={{
         width: "100%",
-        maxWidth: 1000,
+        maxWidth: 960,
         mx: "auto",
+        boxSizing: "border-box",
+        overflowX: "hidden",
       }}
     >
-      {/* ================================================================
-          TOP ACTION
-      ================================================================ */}
-
+      {/* TOP ACTION */}
       <Box>
         <Button
-          startIcon={
-            <ArrowBackRoundedIcon />
-          }
-          onClick={() =>
-            navigate(
-              "/packaging/dashboard"
-            )
-          }
+          size="small"
+          startIcon={<ArrowBackRoundedIcon sx={{ fontSize: 16 }} />}
+          onClick={() => navigate("/packaging/dashboard")}
           sx={{
+            minHeight: "28px !important",
             textTransform: "none",
-
             fontWeight: 700,
-
+            fontSize: "12px",
             borderRadius: 2,
-
-            px: {
-              xs: 0.75,
-              sm: 1,
-            },
+            px: 1,
+            color: "#334155",
           }}
         >
           Back to Dashboard
         </Button>
       </Box>
 
-      {/* ================================================================
-          PROFILE HEADER
-      ================================================================ */}
-
+      {/* PROFILE HEADER */}
       <Card
         elevation={0}
         sx={{
-          borderRadius: {
-            xs: 2.5,
-            sm: 3,
-          },
-
-          border:
-            "1px solid #E5E7EB",
-
+          borderRadius: 2.5,
+          border: "1px solid #E2E8F0",
+          bgcolor: "#FFFFFF",
           overflow: "hidden",
         }}
       >
         <Box
           sx={{
-            height: {
-              xs: 90,
-              sm: 125,
-            },
-
-            background:
-              "linear-gradient(135deg, #6A1B9A 0%, #9C27B0 100%)",
+            height: { xs: 68, sm: 92 },
+            background: "linear-gradient(135deg, #6A1B9A 0%, #8E24AA 100%)",
           }}
         />
 
         <CardContent
           sx={{
             pt: 0,
-
-            px: {
-              xs: 1.75,
-              sm: 3,
-              md: 4,
-            },
-
-            pb: {
-              xs: 2,
-              sm: 3,
-            },
-
-            "&:last-child": {
-              pb: {
-                xs: 2,
-                sm: 3,
-              },
-            },
+            px: { xs: 1.5, sm: 2.5 },
+            pb: { xs: 1.75, sm: 2.25 },
+            "&:last-child": { pb: { xs: 1.75, sm: 2.25 } },
           }}
         >
           <Box
             sx={{
               display: "flex",
-
-              flexDirection: {
-                xs: "column",
-                sm: "row",
-              },
-
-              alignItems: {
-                xs: "center",
-                sm: "flex-end",
-              },
-
-              justifyContent:
-                "space-between",
-
-              gap: 2,
-
-              mt: {
-                xs: -5,
-                sm: -5,
-              },
+              flexDirection: { xs: "column", sm: "row" },
+              alignItems: { xs: "center", sm: "flex-end" },
+              justifyContent: "space-between",
+              gap: 1.5,
+              mt: { xs: -4, sm: -4.5 },
             }}
           >
             <Box
               sx={{
                 display: "flex",
-
-                flexDirection: {
-                  xs: "column",
-                  sm: "row",
-                },
-
-                alignItems: {
-                  xs: "center",
-                  sm: "flex-end",
-                },
-
-                gap: {
-                  xs: 1.25,
-                  sm: 1.75,
-                },
-
+                flexDirection: { xs: "column", sm: "row" },
+                alignItems: { xs: "center", sm: "flex-end" },
+                gap: { xs: 1, sm: 1.5 },
                 minWidth: 0,
               }}
             >
               <Avatar
                 sx={{
-                  width: {
-                    xs: 82,
-                    sm: 96,
-                  },
-
-                  height: {
-                    xs: 82,
-                    sm: 96,
-                  },
-
-                  border:
-                    "5px solid #fff",
-
-                  bgcolor: "#7B1FA2",
-
-                  fontSize: {
-                    xs: 27,
-                    sm: 32,
-                  },
-
+                  width: { xs: 64, sm: 76 },
+                  height: { xs: 64, sm: 76 },
+                  border: "4px solid #FFFFFF",
+                  bgcolor: "#6A1B9A",
+                  fontSize: { xs: "21px", sm: "25px" },
                   fontWeight: 800,
-
-                  boxShadow:
-                    "0 5px 18px rgba(0,0,0,.15)",
+                  boxShadow: "0 4px 12px rgba(0,0,0,0.12)",
                 }}
               >
                 {initials}
@@ -310,203 +180,106 @@ const Profile = () => {
 
               <Box
                 sx={{
-                  textAlign: {
-                    xs: "center",
-                    sm: "left",
-                  },
-
+                  textAlign: { xs: "center", sm: "left" },
                   minWidth: 0,
                 }}
               >
                 <Typography
                   sx={{
-                    fontSize: {
-                      xs: 21,
-                      sm: 26,
-                    },
-
+                    fontSize: { xs: "17px", sm: "21px" },
                     fontWeight: 800,
-
+                    color: "#0F172A",
                     lineHeight: 1.2,
-
-                    wordBreak:
-                      "break-word",
+                    wordBreak: "break-word",
                   }}
                 >
-                  {user?.name ||
-                    "Packaging Staff"}
+                  {user?.name || "Packaging Staff"}
                 </Typography>
 
                 <Typography
-                  color="text.secondary"
                   sx={{
-                    mt: 0.35,
-
-                    fontSize: {
-                      xs: 13,
-                      sm: 14,
-                    },
-
-                    wordBreak:
-                      "break-word",
+                    mt: 0.25,
+                    fontSize: { xs: "11.5px", sm: "12.5px" },
+                    color: "#64748B",
+                    fontWeight: 600,
+                    wordBreak: "break-word",
                   }}
                 >
-                  {user?.loginId ||
-                    "Login ID not available"}
+                  {user?.loginId || "Login ID not available"}
                 </Typography>
               </Box>
             </Box>
 
             <Chip
-              icon={
-                <CheckCircleRoundedIcon />
-              }
-              label={
-                isActive
-                  ? "Active Account"
-                  : "Inactive Account"
-              }
-              color={
-                isActive
-                  ? "success"
-                  : "error"
-              }
+              size="small"
+              icon={<CheckCircleRoundedIcon sx={{ fontSize: "14px !important" }} />}
+              label={isActive ? "Active Account" : "Inactive Account"}
+              color={isActive ? "success" : "error"}
               sx={{
+                height: 24,
                 fontWeight: 700,
-
-                alignSelf: {
-                  xs: "center",
-                  sm: "flex-end",
-                },
+                fontSize: "11px",
+                alignSelf: { xs: "center", sm: "flex-end" },
               }}
             />
           </Box>
         </CardContent>
       </Card>
 
-      {/* ================================================================
-          PERSONAL / ACCOUNT DETAILS
-      ================================================================ */}
-
+      {/* ACCOUNT DETAILS */}
       <Card
         elevation={0}
         sx={{
-          borderRadius: {
-            xs: 2.5,
-            sm: 3,
-          },
-
-          border:
-            "1px solid #E5E7EB",
+          borderRadius: 2.5,
+          border: "1px solid #E2E8F0",
+          bgcolor: "#FFFFFF",
         }}
       >
         <CardContent
           sx={{
-            p: {
-              xs: 1.75,
-              sm: 2.5,
-              md: 3,
-            },
-
-            "&:last-child": {
-              pb: {
-                xs: 1.75,
-                sm: 2.5,
-                md: 3,
-              },
-            },
+            p: { xs: 1.5, sm: 2 },
+            "&:last-child": { pb: { xs: 1.5, sm: 2 } },
           }}
         >
           <Typography
             sx={{
-              fontSize: {
-                xs: 17,
-                sm: 19,
-              },
-
+              fontSize: "13.5px",
               fontWeight: 800,
-
-              mb: 2,
+              color: "#0F172A",
+              mb: 1.25,
             }}
           >
             Account Details
           </Typography>
 
-          <Grid
-            container
-            spacing={{
-              xs: 1.25,
-              sm: 2,
-            }}
-          >
-            {/* FULL NAME */}
-
-            <Grid
-              item
-              xs={12}
-              sm={6}
-            >
+          <Grid container spacing={{ xs: 1, sm: 1.5 }}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <DetailCard
-                icon={
-                  <PersonRoundedIcon />
-                }
+                icon={<PersonRoundedIcon sx={{ fontSize: 17 }} />}
                 label="Full Name"
-                value={
-                  user?.name ||
-                  "Not available"
-                }
+                value={user?.name || "Not available"}
               />
             </Grid>
 
-            {/* LOGIN ID */}
-
-            <Grid
-              item
-              xs={12}
-              sm={6}
-            >
+            <Grid size={{ xs: 12, sm: 6 }}>
               <DetailCard
-                icon={
-                  <BadgeRoundedIcon />
-                }
+                icon={<BadgeRoundedIcon sx={{ fontSize: 17 }} />}
                 label="Login ID"
-                value={
-                  user?.loginId ||
-                  "Not available"
-                }
+                value={user?.loginId || "Not available"}
               />
             </Grid>
 
-            {/* ROLE */}
-
-            <Grid
-              item
-              xs={12}
-              sm={6}
-            >
+            <Grid size={{ xs: 12, sm: 6 }}>
               <DetailCard
-                icon={
-                  <AdminPanelSettingsRoundedIcon />
-                }
+                icon={<AdminPanelSettingsRoundedIcon sx={{ fontSize: 17 }} />}
                 label="Role"
-                value={
-                  user?.role ||
-                  "PACKAGING"
-                }
+                value={user?.role || "PACKAGING"}
               />
             </Grid>
 
-            {/* STAFF ID */}
-
-            <Grid
-              item
-              xs={12}
-              sm={6}
-            >
+            <Grid size={{ xs: 12, sm: 6 }}>
               <DetailCard
-                icon={
-                  <FingerprintRoundedIcon />
-                }
+                icon={<FingerprintRoundedIcon sx={{ fontSize: 17 }} />}
                 label="Staff ID"
                 value={
                   user?.id ||
@@ -517,241 +290,128 @@ const Profile = () => {
               />
             </Grid>
 
-            {/* BRANCH NAME */}
-
-            <Grid
-              item
-              xs={12}
-              sm={6}
-            >
+            <Grid size={{ xs: 12, sm: 6 }}>
               <DetailCard
-                icon={
-                  <StoreRoundedIcon />
-                }
+                icon={<StoreRoundedIcon sx={{ fontSize: 17 }} />}
                 label="Branch Name"
-                value={
-                  user?.branchName ||
-                  "Not assigned"
-                }
+                value={user?.branchName || "Not assigned"}
               />
             </Grid>
 
-            {/* BRANCH ID */}
-
-            <Grid
-              item
-              xs={12}
-              sm={6}
-            >
+            <Grid size={{ xs: 12, sm: 6 }}>
               <DetailCard
-                icon={
-                  <StoreRoundedIcon />
-                }
+                icon={<StoreRoundedIcon sx={{ fontSize: 17 }} />}
                 label="Branch ID"
-                value={
-                  user?.branchId ||
-                  "Not assigned"
-                }
+                value={user?.branchId || "Not assigned"}
               />
             </Grid>
 
-            {/* BRANCH MEMBER NUMBER */}
-
-            <Grid
-              item
-              xs={12}
-              sm={6}
-            >
+            <Grid size={{ xs: 12, sm: 6 }}>
               <DetailCard
-                icon={
-                  <GroupsRoundedIcon />
-                }
+                icon={<GroupsRoundedIcon sx={{ fontSize: 17 }} />}
                 label="Branch Member Number"
-                value={
-                  user?.branchMemberNumber ||
-                  "Not assigned"
-                }
+                value={user?.branchMemberNumber || "Not assigned"}
               />
             </Grid>
 
-            {/* STATUS */}
-
-            <Grid
-              item
-              xs={12}
-              sm={6}
-            >
+            <Grid size={{ xs: 12, sm: 6 }}>
               <DetailCard
-                icon={
-                  <CheckCircleRoundedIcon />
-                }
+                icon={<CheckCircleRoundedIcon sx={{ fontSize: 17 }} />}
                 label="Account Status"
-                value={
-                  isActive
-                    ? "Active"
-                    : "Inactive"
-                }
+                value={isActive ? "Active" : "Inactive"}
               />
             </Grid>
           </Grid>
         </CardContent>
       </Card>
 
-      {/* ================================================================
-          ACCOUNT TIMELINE
-      ================================================================ */}
-
+      {/* ACCOUNT ACTIVITY */}
       <Card
         elevation={0}
         sx={{
-          borderRadius: {
-            xs: 2.5,
-            sm: 3,
-          },
-
-          border:
-            "1px solid #E5E7EB",
+          borderRadius: 2.5,
+          border: "1px solid #E2E8F0",
+          bgcolor: "#FFFFFF",
         }}
       >
         <CardContent
           sx={{
-            p: {
-              xs: 1.75,
-              sm: 2.5,
-              md: 3,
-            },
-
-            "&:last-child": {
-              pb: {
-                xs: 1.75,
-                sm: 2.5,
-                md: 3,
-              },
-            },
+            p: { xs: 1.5, sm: 2 },
+            "&:last-child": { pb: { xs: 1.5, sm: 2 } },
           }}
         >
           <Typography
             sx={{
-              fontSize: {
-                xs: 17,
-                sm: 19,
-              },
-
+              fontSize: "13.5px",
               fontWeight: 800,
-
-              mb: 2,
+              color: "#0F172A",
+              mb: 1.25,
             }}
           >
             Account Activity
           </Typography>
 
-          <Stack spacing={1.75}>
+          <Stack spacing={1.25}>
             <ActivityRow
-              icon={
-                <CalendarMonthRoundedIcon />
-              }
+              icon={<CalendarMonthRoundedIcon sx={{ fontSize: 17 }} />}
               title="Account Created"
-              value={formatDate(
-                user?.createdAt
-              )}
+              value={formatDate(user?.createdAt)}
             />
 
             <Divider />
 
             <ActivityRow
-              icon={
-                <LoginRoundedIcon />
-              }
+              icon={<LoginRoundedIcon sx={{ fontSize: 17 }} />}
               title="Last Login"
-              value={formatDateTime(
-                user?.lastLoginAt
-              )}
+              value={formatDateTime(user?.lastLoginAt)}
             />
           </Stack>
         </CardContent>
       </Card>
 
-      {/* ================================================================
-          PACKAGING RESPONSIBILITY
-      ================================================================ */}
-
+      {/* PACKAGING RESPONSIBILITIES */}
       <Card
         elevation={0}
         sx={{
-          borderRadius: {
-            xs: 2.5,
-            sm: 3,
-          },
-
-          border:
-            "1px solid #E5E7EB",
-
-          background:
-            "linear-gradient(135deg, #ffffff, #faf5ff)",
+          borderRadius: 2.5,
+          border: "1px solid #E2E8F0",
+          background: "linear-gradient(135deg, #ffffff, #faf5ff)",
         }}
       >
         <CardContent
           sx={{
-            p: {
-              xs: 1.75,
-              sm: 2.5,
-              md: 3,
-            },
-
-            "&:last-child": {
-              pb: {
-                xs: 1.75,
-                sm: 2.5,
-                md: 3,
-              },
-            },
+            p: { xs: 1.5, sm: 2 },
+            "&:last-child": { pb: { xs: 1.5, sm: 2 } },
           }}
         >
           <Typography
             sx={{
-              fontSize: {
-                xs: 17,
-                sm: 19,
-              },
-
+              fontSize: "13.5px",
               fontWeight: 800,
+              color: "#0F172A",
             }}
           >
             Packaging Team Responsibilities
           </Typography>
 
           <Typography
-            color="text.secondary"
             sx={{
-              mt: 0.75,
-
-              fontSize: {
-                xs: 12.5,
-                sm: 14,
-              },
-
-              lineHeight: 1.6,
+              mt: 0.5,
+              fontSize: "11.5px",
+              color: "#64748B",
+              lineHeight: 1.5,
             }}
           >
-            Your Packaging Team account is
-            used to process orders assigned by
-            Admin. You can view your assigned
-            orders and move them through the
-            packaging workflow.
+            Your Packaging Team account is used to process orders assigned by
+            Admin or Manager and move them through the packaging workflow.
           </Typography>
 
           <Box
             sx={{
               display: "grid",
-
-              gridTemplateColumns: {
-                xs: "1fr",
-                sm: "repeat(2, 1fr)",
-              },
-
-              gap: 1,
-
-              mt: 2,
+              gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)" },
+              gap: 0.85,
+              mt: 1.25,
             }}
           >
             {[
@@ -763,25 +423,18 @@ const Profile = () => {
               <Box
                 key={item}
                 sx={{
-                  p: 1.25,
-
-                  borderRadius: 2,
-
-                  backgroundColor:
-                    "#fff",
-
-                  border:
-                    "1px solid #E9D5FF",
+                  px: 1.25,
+                  py: 0.85,
+                  borderRadius: 1.75,
+                  backgroundColor: "#FFFFFF",
+                  border: "1px solid #E9D5FF",
                 }}
               >
                 <Typography
                   sx={{
-                    fontSize: {
-                      xs: 12,
-                      sm: 13,
-                    },
-
+                    fontSize: "11.5px",
                     fontWeight: 700,
+                    color: "#334155",
                   }}
                 >
                   ✓ {item}
@@ -792,41 +445,23 @@ const Profile = () => {
         </CardContent>
       </Card>
 
-      {/* ================================================================
-          BOTTOM ACTION
-      ================================================================ */}
-
-      <Box
-        sx={{
-          display: "flex",
-
-          justifyContent: "center",
-
-          pb: {
-            xs: 1,
-            sm: 2,
-          },
-        }}
-      >
+      {/* BOTTOM ACTION */}
+      <Box sx={{ display: "flex", justifyContent: "center", pb: 1.5 }}>
         <Button
+          size="small"
           variant="contained"
           color="secondary"
-          startIcon={
-            <ArrowBackRoundedIcon />
-          }
-          onClick={() =>
-            navigate(
-              "/packaging/dashboard"
-            )
-          }
+          startIcon={<ArrowBackRoundedIcon sx={{ fontSize: 16 }} />}
+          onClick={() => navigate("/packaging/dashboard")}
           sx={{
+            minHeight: "32px !important",
             textTransform: "none",
-
             fontWeight: 700,
-
-            borderRadius: 2,
-
-            px: 3,
+            fontSize: "12px",
+            borderRadius: "999px",
+            px: 2.5,
+            boxShadow: "none",
+            "&:hover": { boxShadow: "none" },
           }}
         >
           Back to Dashboard
@@ -840,81 +475,44 @@ const Profile = () => {
 /*                              DETAIL CARD                                   */
 /* -------------------------------------------------------------------------- */
 
-const DetailCard = ({
-  icon,
-  label,
-  value,
-}) => {
+const DetailCard = ({ icon, label, value }) => {
   return (
     <Box
       sx={{
         height: "100%",
-
-        p: {
-          xs: 1.25,
-          sm: 1.5,
-        },
-
-        border:
-          "1px solid #E5E7EB",
-
+        p: 1.15,
+        border: "1px solid #F1F5F9",
         borderRadius: 2,
-
-        backgroundColor:
-          "#FAFAFA",
-
+        backgroundColor: "#F8FAFC",
         display: "flex",
-
-        alignItems: "flex-start",
-
-        gap: 1.25,
-
+        alignItems: "center",
+        gap: 1.1,
         minWidth: 0,
       }}
     >
       <Box
         sx={{
-          width: {
-            xs: 34,
-            sm: 38,
-          },
-
-          height: {
-            xs: 34,
-            sm: 38,
-          },
-
+          width: 32,
+          height: 32,
           flexShrink: 0,
-
-          borderRadius: 1.75,
-
+          borderRadius: 1.5,
           display: "flex",
-
           alignItems: "center",
-
           justifyContent: "center",
-
-          backgroundColor:
-            "#F3E8FF",
-
-          color: "#7B1FA2",
+          backgroundColor: "#F3E8FF",
+          color: "#6A1B9A",
         }}
       >
         {icon}
       </Box>
 
-      <Box
-        sx={{
-          minWidth: 0,
-        }}
-      >
+      <Box sx={{ minWidth: 0 }}>
         <Typography
-          variant="caption"
-          color="text.secondary"
           sx={{
             display: "block",
-
-            mb: 0.25,
+            fontSize: "10px",
+            color: "#64748B",
+            lineHeight: 1.2,
           }}
         >
           {label}
@@ -922,18 +520,12 @@ const DetailCard = ({
 
         <Typography
           sx={{
-            fontSize: {
-              xs: 13,
-              sm: 14,
-            },
-
+            mt: 0.2,
+            fontSize: "12px",
             fontWeight: 700,
-
-            wordBreak:
-              "break-word",
-
-            overflowWrap:
-              "anywhere",
+            color: "#0F172A",
+            wordBreak: "break-word",
+            overflowWrap: "anywhere",
           }}
         >
           {value}
@@ -947,63 +539,31 @@ const DetailCard = ({
 /*                            ACTIVITY ROW                                    */
 /* -------------------------------------------------------------------------- */
 
-const ActivityRow = ({
-  icon,
-  title,
-  value,
-}) => {
+const ActivityRow = ({ icon, title, value }) => {
   return (
-    <Box
-      sx={{
-        display: "flex",
-
-        alignItems: "center",
-
-        gap: 1.25,
-      }}
-    >
+    <Box sx={{ display: "flex", alignItems: "center", gap: 1.1 }}>
       <Box
         sx={{
-          width: 38,
-
-          height: 38,
-
+          width: 32,
+          height: 32,
           flexShrink: 0,
-
-          borderRadius: 1.75,
-
+          borderRadius: 1.5,
           display: "flex",
-
           alignItems: "center",
-
           justifyContent: "center",
-
-          backgroundColor:
-            "#F3E8FF",
-
-          color: "#7B1FA2",
+          backgroundColor: "#F3E8FF",
+          color: "#6A1B9A",
         }}
       >
         {icon}
       </Box>
 
       <Box>
-        <Typography
-          variant="caption"
-          color="text.secondary"
-        >
+        <Typography sx={{ fontSize: "10px", color: "#64748B", lineHeight: 1.2 }}>
           {title}
         </Typography>
 
-        <Typography
-          fontWeight={700}
-          sx={{
-            fontSize: {
-              xs: 13,
-              sm: 14,
-            },
-          }}
-        >
+        <Typography sx={{ fontSize: "12px", fontWeight: 700, color: "#0F172A", mt: 0.2 }}>
           {value}
         </Typography>
       </Box>

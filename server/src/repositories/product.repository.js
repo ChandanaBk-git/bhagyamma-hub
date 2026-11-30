@@ -1,4 +1,3 @@
-
 const Product = require("../models/product");
 
 // =================================================
@@ -19,6 +18,11 @@ const findAll = async (filter = {}) => {
   // Preserve status filtering
   if (filter.status) {
     query.status = filter.status;
+  }
+
+  // Featured product filter
+  if (filter.isFeatured !== undefined) {
+    query.isFeatured = Boolean(filter.isFeatured);
   }
 
   // Parent category filter
@@ -77,8 +81,7 @@ const findById = async (id) => {
     .populate("categories", "name slug parentCategory");
 };
 
-
- // =================================================
+// =================================================
 // GET PRODUCT BY SEO SLUG
 // =================================================
 
@@ -87,7 +90,6 @@ const findBySlug = async (slug) => {
     .populate("parentCategory", "name slug")
     .populate("categories", "name slug parentCategory");
 };
-
 
 // =================================================
 // UPDATE PRODUCT
@@ -112,11 +114,11 @@ const updateById = async (id, updatedData) => {
 
 const deleteById = async (id) => {
   return await Product.findByIdAndDelete(id);
-
-
-
 };
 
+// =================================================
+// BACKFILL MISSING SLUGS
+// =================================================
 
 const backfillMissingSlugs = async (createSlug) => {
   const products = await Product.find({
@@ -150,11 +152,14 @@ const backfillMissingSlugs = async (createSlug) => {
     }
 
     await Product.updateOne(
-      { _id: product._id, $or: [
-        { slug: { $exists: false } },
-        { slug: "" },
-        { slug: null },
-      ] },
+      {
+        _id: product._id,
+        $or: [
+          { slug: { $exists: false } },
+          { slug: "" },
+          { slug: null },
+        ],
+      },
       { $set: { slug } }
     );
 
@@ -168,7 +173,6 @@ const backfillMissingSlugs = async (createSlug) => {
 
   return results;
 };
-
 
 // =================================================
 // EXPORTS

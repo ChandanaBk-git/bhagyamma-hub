@@ -1,9 +1,6 @@
-
 const mongoose = require("mongoose");
 
-const productRepository =
-  require("../repositories/product.repository");
-
+const productRepository = require("../repositories/product.repository");
 const Category = require("../models/category.model");
 
 /* =========================================================
@@ -134,9 +131,38 @@ const validateProductCategories = async (productData) => {
 };
 
 /* =========================================================
-   CREATE PRODUCT
+   CREATE UNIQUE SLUG
 ========================================================= */
 
+const createUniqueProductSlug = async (productName, excludeProductId = null) => {
+  const baseSlug = createProductSlug(productName);
+
+  if (!baseSlug) {
+    throw new Error("Product name cannot produce a valid URL slug.");
+  }
+
+  let slug = baseSlug;
+  let counter = 2;
+
+  while (true) {
+    const filter = { slug };
+
+    if (excludeProductId) {
+      filter._id = { $ne: excludeProductId };
+    }
+
+    const existingProduct = await require("../models/product")
+      .findOne(filter)
+      .select("_id");
+
+    if (!existingProduct) {
+      return slug;
+    }
+
+    slug = `${baseSlug}-${counter}`;
+    counter += 1;
+  }
+};
 
 /* =========================================================
    CREATE PRODUCT
@@ -147,10 +173,9 @@ const createProduct = async (productData) => {
 
   await validateProductCategories(cleanData);
 
-  // Generate an SEO-friendly URL slug from the product name.
-cleanData.slug = await createUniqueProductSlug(
-  cleanData.productName
-);
+  cleanData.slug = await createUniqueProductSlug(
+    cleanData.productName
+  );
 
   return await productRepository.create(cleanData);
 };
@@ -170,13 +195,16 @@ const getAllProducts = async (options = {}) => {
     filter.status = options.status;
   }
 
+  // Featured product filter
+  if (options.featured === "true" || options.featured === true) {
+    filter.isFeatured = true;
+  } else if (options.featured === "false" || options.featured === false) {
+    filter.isFeatured = false;
+  }
+
   // Parent category filter
   if (options.parentCategory) {
-    if (
-      !mongoose.Types.ObjectId.isValid(
-        options.parentCategory
-      )
-    ) {
+    if (!mongoose.Types.ObjectId.isValid(options.parentCategory)) {
       throw new Error("Invalid parent category ID.");
     }
 
@@ -185,9 +213,7 @@ const getAllProducts = async (options = {}) => {
 
   // Child category filter
   if (options.category) {
-    if (
-      !mongoose.Types.ObjectId.isValid(options.category)
-    ) {
+    if (!mongoose.Types.ObjectId.isValid(options.category)) {
       throw new Error("Invalid child category ID.");
     }
 
@@ -242,7 +268,6 @@ const getProductById = async (id) => {
   return await productRepository.findById(id);
 };
 
-
 /* =========================================================
    GET PRODUCT BY SEO SLUG
 ========================================================= */
@@ -257,7 +282,6 @@ const getProductBySlug = async (slug) => {
   return await productRepository.findBySlug(normalizedSlug);
 };
 
-
 /* =========================================================
    UPDATE PRODUCT
 ========================================================= */
@@ -265,19 +289,18 @@ const getProductBySlug = async (slug) => {
 const updateProduct = async (id, data) => {
   const cleanData = removeStockField(data);
 
-if (cleanData.productName) {
-  cleanData.slug = await createUniqueProductSlug(
-    cleanData.productName,
-    id
-  );
-}
+  if (cleanData.productName) {
+    cleanData.slug = await createUniqueProductSlug(
+      cleanData.productName,
+      id
+    );
+  }
 
   if (
     cleanData.parentCategory !== undefined ||
     cleanData.categories !== undefined
   ) {
-    const existingProduct =
-      await productRepository.findById(id);
+    const existingProduct = await productRepository.findById(id);
 
     if (!existingProduct) {
       return null;
@@ -302,10 +325,7 @@ if (cleanData.productName) {
     await validateProductCategories(cleanData);
   }
 
-  return await productRepository.updateById(
-    id,
-    cleanData
-  );
+  return await productRepository.updateById(id, cleanData);
 };
 
 /* =========================================================
@@ -315,36 +335,6 @@ if (cleanData.productName) {
 const deleteProduct = async (id) => {
   return await productRepository.deleteById(id);
 };
-
-
-const createUniqueProductSlug = async (productName, excludeProductId = null) => {
-  const baseSlug = createProductSlug(productName);
-
-  if (!baseSlug) {
-    throw new Error("Product name cannot produce a valid URL slug.");
-  }
-
-  let slug = baseSlug;
-  let counter = 2;
-
-  while (true) {
-    const filter = { slug };
-
-    if (excludeProductId) {
-      filter._id = { $ne: excludeProductId };
-    }
-
-    const existingProduct = await require("../models/product").findOne(filter).select("_id");
-
-    if (!existingProduct) {
-      return slug;
-    }
-
-    slug = `${baseSlug}-${counter}`;
-    counter += 1;
-  }
-};
-
 
 /* =========================================================
    EXPORTS

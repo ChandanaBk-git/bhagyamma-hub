@@ -175,10 +175,11 @@ const LoginForm = () => {
         password: form.password,
       });
 
-const loginResult = response?.data?.data;
+      const loginResult = response?.data?.data;
 
-const token = loginResult?.token;
-const user = loginResult?.user;
+      const token = loginResult?.token;
+      const user = loginResult?.user;
+
       if (!token || !user) {
         setError(
           "Login response is incomplete. Please try again."
@@ -200,8 +201,8 @@ const user = loginResult?.user;
 
       if (isPackaging) {
         /*
-         * Packaging uses its own token keys because the existing
-         * PackagingProtectedRoute reads packagingToken and packagingUser.
+- Packaging uses its own token keys because the existing
+- PackagingProtectedRoute reads packagingToken and packagingUser.
          */
 
         if (rememberMe) {
@@ -317,6 +318,12 @@ const user = loginResult?.user;
         case "MANAGER":
           navigate(
             "/manager/dashboard"
+          );
+          break;
+
+        case "WHOLESALER":
+          navigate(
+            "/wholesaler/dashboard"
           );
           break;
 

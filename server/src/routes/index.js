@@ -18,6 +18,7 @@ const adminRoutes = require("./admin.routes");
 const phonepeRoutes = require("./phonepe.routes");
 const managerRoutes = require("./manager.routes");
 const packagingRoutes = require("./packaging.routes");
+const wholesaleRoutes = require("./wholesale.routes");
 /* ========================= Authentication ========================= */
 
 router.use("/auth", authRoutes);
@@ -56,6 +57,8 @@ router.use("/admin", adminRoutes);
 router.use("/manager", managerRoutes);
 
 router.use("/packaging", packagingRoutes);
+
+router.use("/wholesale", wholesaleRoutes);
 
 /* ========================= API Information ========================= */
 

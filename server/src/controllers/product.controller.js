@@ -1,10 +1,29 @@
-
 const ProductService = require("../services/product.service");
 const asyncHandler = require("../utils/asyncHandler");
 const ApiResponse = require("../utils/ApiResponse");
 const ApiError = require("../utils/ApiError");
 const cloudinary = require("../config/cloudinary");
 const { Readable } = require("stream");
+
+// =================================================
+// PARSE BOOLEAN
+// =================================================
+
+const parseBoolean = (value) => {
+  if (value === undefined || value === null || value === "") {
+    return undefined;
+  }
+
+  if (typeof value === "boolean") {
+    return value;
+  }
+
+  const normalized = String(value).trim().toLowerCase();
+  if (normalized === "true" || normalized === "1") return true;
+  if (normalized === "false" || normalized === "0") return false;
+
+  return undefined;
+};
 
 // =================================================
 // PARSE MULTIPLE CATEGORY IDS
@@ -118,8 +137,12 @@ const createProduct = asyncHandler(async (req, res) => {
     req.body.categories
   );
 
+  const isFeatured = parseBoolean(req.body.isFeatured);
+
   const product = await ProductService.createProduct({
     productName: req.body.productName,
+
+    ...(isFeatured !== undefined && { isFeatured }),
 
     // Parent category
     ...(parentCategory !== undefined && {
@@ -167,6 +190,7 @@ const getAllProducts = asyncHandler(async (req, res) => {
   const products = await ProductService.getAllProducts({
     activeOnly: req.query.active === "true",
     status: req.query.status,
+    featured: req.query.featured,
 
     // Category filters
     parentCategory: req.query.parentCategory,
@@ -211,10 +235,9 @@ const getProductById = asyncHandler(async (req, res) => {
   );
 });
 
-
-/* =================================================
+// =================================================
 // GET PRODUCT BY SEO SLUG
-================================================= */
+// =================================================
 
 const getProductBySlug = asyncHandler(async (req, res) => {
   const product = await ProductService.getProductBySlug(
@@ -234,7 +257,6 @@ const getProductBySlug = asyncHandler(async (req, res) => {
   );
 });
 
-
 // =================================================
 // UPDATE PRODUCT
 // =================================================
@@ -251,6 +273,12 @@ const updateProduct = asyncHandler(async (req, res) => {
   const categories = parseCategories(
     req.body.categories
   );
+
+  const isFeatured = parseBoolean(req.body.isFeatured);
+
+  if (isFeatured !== undefined) {
+    updatedData.isFeatured = isFeatured;
+  }
 
   if (parentCategory !== undefined) {
     updatedData.parentCategory = parentCategory;
@@ -307,7 +335,6 @@ const deleteProduct = asyncHandler(async (req, res) => {
     )
   );
 });
-
 
 module.exports = {
   createProduct,

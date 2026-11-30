@@ -1,391 +1,557 @@
 import {
-  useNavigate,
-} from "react-router-dom";
-
-import {
   AppBar,
   Avatar,
   Box,
   IconButton,
   Toolbar,
-  Tooltip,
   Typography,
+  Tooltip,
+  useTheme,
 } from "@mui/material";
 
-import MenuIcon from "@mui/icons-material/Menu";
-import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
+import {
+  MenuRounded,
+  MenuOpenRounded,
+  NotificationsNoneRounded,
+  AccountCircleRounded,
+} from "@mui/icons-material";
 
-import logo from "../../assets/images/logo.png";
+import { useNavigate } from "react-router-dom";
 
-const Navbar = ({
-  onMenuClick,
+const TopNavbar = ({
+  drawerWidth,
+  collapsed,
+  handleCollapse,
+  handleDrawerToggle,
+  isMobile,
 }) => {
+  const theme = useTheme();
+
   const navigate = useNavigate();
 
   /* =====================================================
-     USER
+     GET LOGGED-IN USER
   ===================================================== */
 
-  let user = null;
+  let user = {};
 
   try {
     user = JSON.parse(
-      localStorage.getItem("user") || "null"
+      localStorage.getItem("user") || "{}"
     );
   } catch (error) {
     console.error(
-      "Unable to read manager user:",
+      "Unable to read user:",
       error
     );
+
+    user = {};
   }
+
+  /* =====================================================
+     USER DETAILS
+  ===================================================== */
 
   const name =
     user?.name ||
     user?.fullName ||
-    "Manager";
+    user?.username ||
+    "User";
 
-  const role =
-    user?.role ||
-    "MANAGER";
+  const role = String(
+    user?.role || "MEMBER"
+  ).toUpperCase();
 
   const initial =
-    name.charAt(0).toUpperCase();
+    name
+      .charAt(0)
+      .toUpperCase();
 
   /* =====================================================
-     PROFILE
+     PROFILE ROUTE
+  ===================================================== */
+
+  const getProfilePath = () => {
+    if (
+      role === "MANAGER"
+    ) {
+      return "/manager/profile";
+    }
+
+    if (
+      role === "ADMIN" ||
+      role === "SUPER_ADMIN"
+    ) {
+      return "/admin/profile";
+    }
+
+    return "/member/profile";
+  };
+
+  /* =====================================================
+     PROFILE CLICK
   ===================================================== */
 
   const handleProfile = () => {
-    navigate("/manager/profile");
+    navigate(
+      getProfilePath()
+    );
+  };
+
+  /* =====================================================
+     HOME ROUTE
+  ===================================================== */
+
+  const handleHome = () => {
+    navigate("/");
+  };
+
+  /* =====================================================
+     ROLE LABEL
+  ===================================================== */
+
+  const getRoleLabel = () => {
+    if (role === "SUPER_ADMIN") {
+      return "SUPER ADMIN";
+    }
+
+    if (role === "ADMIN") {
+      return "ADMIN";
+    }
+
+    if (role === "MANAGER") {
+      return "MANAGER";
+    }
+
+    return "MEMBER";
+  };
+
+  /* =====================================================
+     TITLE
+  ===================================================== */
+
+  const getTitle = () => {
+    if (role === "MANAGER") {
+      return "Manager Panel";
+    }
+
+    if (
+      role === "ADMIN" ||
+      role === "SUPER_ADMIN"
+    ) {
+      return "Admin Panel";
+    }
+
+    return "Bhagyamma Hub";
   };
 
   return (
     <AppBar
-      position="static"
+      position="fixed"
       elevation={0}
       sx={{
         bgcolor: "#FFFFFF",
+
         color: "#0F172A",
 
         borderBottom:
           "1px solid #E5E7EB",
 
-        width: "100%",
-        flexShrink: 0,
+        width: {
+          xs: "100%",
+          md: `calc(100% - ${drawerWidth}px)`,
+        },
 
-        borderRadius: 0,
+        ml: {
+          xs: 0,
+          md: `${drawerWidth}px`,
+        },
+
+        transition:
+          "all 0.3s ease",
+
+        boxShadow:
+          "0 2px 10px rgba(0,0,0,0.05)",
+
+        zIndex: 1100,
       }}
     >
       <Toolbar
         sx={{
           minHeight: {
-            xs: 52,
-            sm: 58,
-            md: 62,
+            xs: 74,
+            sm: 80,
+            md: 86,
+          },
+
+          py: {
+            xs: 0.75,
+            md: 1,
           },
 
           px: {
-            xs: 0.75,
-            sm: 1.5,
-            md: 2.5,
+            xs: 1.5,
+            sm: 2.5,
+            md: 3.5,
           },
 
-          gap: {
-            xs: 0.35,
-            sm: 0.75,
-          },
+          display: "flex",
 
-          width: "100%",
+          justifyContent:
+            "space-between",
 
-          boxSizing: "border-box",
+          gap: 1,
         }}
       >
-        {/* =================================================
-            MOBILE MENU
-        ================================================= */}
-
-        <IconButton
-          onClick={onMenuClick}
-          aria-label="Open manager menu"
-          sx={{
-            display: {
-              xs: "inline-flex",
-              md: "none",
-            },
-
-            width: 36,
-            height: 36,
-
-            flexShrink: 0,
-
-            color: "#0F172A",
-          }}
-        >
-          <MenuIcon
-            sx={{
-              fontSize: 21,
-            }}
-          />
-        </IconButton>
 
         {/* =================================================
-            LOGO
+            LEFT SECTION
         ================================================= */}
 
         <Box
           sx={{
-            width: {
-              xs: 32,
-              sm: 38,
-              md: 42,
-            },
-
-            height: {
-              xs: 32,
-              sm: 38,
-              md: 42,
-            },
-
-            flexShrink: 0,
-
             display: "flex",
+
             alignItems: "center",
-            justifyContent: "center",
 
-            overflow: "hidden",
-
-            cursor: "pointer",
-          }}
-          onClick={() =>
-            navigate("/manager/dashboard")
-          }
-        >
-          <Box
-            component="img"
-            src={logo}
-            alt="Bhagyamma Hub"
-            sx={{
-              width: "100%",
-              height: "100%",
-
-              objectFit: "contain",
-
-              display: "block",
-            }}
-          />
-        </Box>
-
-        {/* =================================================
-            BRAND
-        ================================================= */}
-
-        <Box
-          sx={{
             minWidth: 0,
-
-            flex: 1,
-
-            display: "flex",
-
-            flexDirection: {
-              xs: "column",
-              sm: "row",
-            },
-
-            alignItems: {
-              xs: "flex-start",
-              sm: "center",
-            },
-
-            gap: {
-              xs: 0,
-              sm: 0.75,
-            },
           }}
         >
-          <Typography
-            sx={{
-              fontSize: {
-                xs: 13,
-                sm: 16,
-                md: 18,
-              },
 
-              fontWeight: 800,
+          {/* MENU BUTTON */}
 
-              lineHeight: 1.2,
-
-              whiteSpace: "nowrap",
-
-              overflow: "hidden",
-
-              textOverflow:
-                "ellipsis",
-
-              maxWidth: {
-                xs: "100%",
-                sm: "none",
-              },
-            }}
+          <Tooltip
+            title={
+              isMobile
+                ? "Open menu"
+                : collapsed
+                ? "Expand menu"
+                : "Collapse menu"
+            }
           >
-            Bhagyamma Hub
-          </Typography>
-
-          <Typography
-            sx={{
-              display: {
-                xs: "none",
-                sm: "block",
-              },
-
-              fontSize: 11,
-
-              color:
-                "text.secondary",
-            }}
-          >
-            / Manager Panel
-          </Typography>
-        </Box>
-
-        {/* =================================================
-            RIGHT SIDE
-        ================================================= */}
-
-        <Box
-          sx={{
-            display: "flex",
-
-            alignItems: "center",
-
-            gap: {
-              xs: 0.1,
-              sm: 0.4,
-            },
-
-            flexShrink: 0,
-          }}
-        >
-          {/* NOTIFICATIONS */}
-
-          <Tooltip title="Notifications">
             <IconButton
-              aria-label="Notifications"
+              color="inherit"
+              onClick={() => {
+                if (isMobile) {
+                  handleDrawerToggle();
+                } else {
+                  handleCollapse();
+                }
+              }}
               sx={{
-                width: {
-                  xs: 34,
-                  sm: 38,
-                },
-
-                height: {
-                  xs: 34,
-                  sm: 38,
-                },
-
-                color: "#475569",
+                flexShrink: 0,
               }}
             >
-              <NotificationsNoneIcon
-                sx={{
-                  fontSize: {
-                    xs: 19,
-                    sm: 21,
-                  },
-                }}
-              />
+              {collapsed ? (
+                <MenuRounded sx={{ fontSize: 26 }} />
+              ) : (
+                <MenuOpenRounded sx={{ fontSize: 26 }} />
+              )}
             </IconButton>
           </Tooltip>
 
-          {/* USER */}
+
+          {/* BRAND / TITLE */}
 
           <Box
-            onClick={handleProfile}
+            sx={{
+              ml: {
+                xs: 0.75,
+                sm: 1.5,
+              },
+
+              minWidth: 0,
+            }}
+          >
+            <Typography
+              sx={{
+                fontSize: {
+                  xs: 17,
+                  sm: 20,
+                  md: 22,
+                },
+
+                fontWeight: 800,
+
+                lineHeight: 1.2,
+
+                whiteSpace: "nowrap",
+
+                overflow: "hidden",
+
+                textOverflow:
+                  "ellipsis",
+              }}
+            >
+              Bhagyamma Hub
+            </Typography>
+
+            <Typography
+              sx={{
+                fontSize: {
+                  xs: 11,
+                  sm: 12,
+                  md: 13,
+                },
+
+                color:
+                  "text.secondary",
+
+                mt: 0.25,
+
+                whiteSpace:
+                  "nowrap",
+              }}
+            >
+              {getTitle()}
+            </Typography>
+          </Box>
+
+        </Box>
+
+
+        {/* =================================================
+            RIGHT SECTION
+        ================================================= */}
+
+        <Box
+          sx={{
+            display: "flex",
+
+            alignItems: "center",
+
+            gap: {
+              xs: 0.75,
+              sm: 1.25,
+              md: 1.75,
+            },
+
+            flexShrink: 0,
+          }}
+        >
+
+          {/* =================================================
+              HOME
+          ================================================= */}
+
+          <Tooltip
+            title="Main Home"
+          >
+            <IconButton
+              onClick={handleHome}
+              sx={{
+                color:
+                  "#475569",
+
+                display: {
+                  xs: "none",
+                  sm: "inline-flex",
+                },
+
+                "&:hover": {
+                  bgcolor:
+                    "#F1F5F9",
+                },
+              }}
+            >
+              <span
+                style={{
+                  fontSize: 15,
+                  fontWeight: 600,
+                }}
+              >
+                Home
+              </span>
+            </IconButton>
+          </Tooltip>
+
+
+          {/* =================================================
+              NOTIFICATIONS
+          ================================================= */}
+
+          <Tooltip
+            title="Notifications"
+          >
+            <IconButton
+              sx={{
+                bgcolor:
+                  "#F5F7FA",
+
+                color:
+                  "#475569",
+
+                width: 42,
+                height: 42,
+
+                "&:hover": {
+                  bgcolor:
+                    "#E8F5E9",
+                },
+              }}
+            >
+              <NotificationsNoneRounded />
+            </IconButton>
+          </Tooltip>
+
+
+          {/* =================================================
+              USER PROFILE
+          ================================================= */}
+
+          <Box
+            onClick={
+              handleProfile
+            }
             sx={{
               display: "flex",
 
               alignItems: "center",
 
               gap: {
-                xs: 0.4,
-                sm: 0.75,
+                xs: 0.5,
+                sm: 1,
               },
 
               cursor: "pointer",
 
-              borderRadius: 0,
+              borderRadius: 2,
 
               px: {
-                xs: 0.2,
-                sm: 0.6,
+                xs: 0.5,
+                sm: 1,
               },
 
-              py: 0.25,
+              py: 0.6,
+
+              transition:
+                "background-color 0.2s ease",
 
               "&:hover": {
-                bgcolor: "#F1F5F9",
+                bgcolor:
+                  "#F1F5F9",
               },
             }}
           >
+
+            {/* AVATAR */}
+
             <Avatar
               sx={{
                 width: {
-                  xs: 30,
-                  sm: 34,
+                  xs: 38,
+                  sm: 44,
+                  md: 46,
                 },
 
                 height: {
-                  xs: 30,
-                  sm: 34,
+                  xs: 38,
+                  sm: 44,
+                  md: 46,
                 },
 
-                bgcolor: "#E8F5E9",
+                bgcolor:
+                  role === "MANAGER"
+                    ? "#E8F5E9"
+                    : theme.palette
+                        .primary
+                        .main,
 
-                color: "#2E7D32",
-
-                fontSize: {
-                  xs: 12,
-                  sm: 14,
-                },
+                color:
+                  role === "MANAGER"
+                    ? "#2E7D32"
+                    : "#FFFFFF",
 
                 fontWeight: 800,
+
+                fontSize: {
+                  xs: 15,
+                  sm: 17,
+                },
               }}
             >
               {initial}
             </Avatar>
 
+
+            {/* USER INFORMATION */}
+
             <Box
               sx={{
                 display: {
                   xs: "none",
-                  sm: "block",
+                  sm: "flex",
                 },
+
+                flexDirection:
+                  "column",
+
+                alignItems:
+                  "flex-start",
 
                 minWidth: 0,
 
-                maxWidth: 140,
+                maxWidth: {
+                  sm: 130,
+                  md: 190,
+                },
               }}
             >
+
               <Typography
-                fontSize={12}
                 fontWeight={700}
+                fontSize={{
+                  sm: 13,
+                  md: 15,
+                }}
                 noWrap
+                sx={{
+                  maxWidth: "100%",
+                }}
               >
                 {name}
               </Typography>
 
+
               <Typography
-                fontSize={9}
+                variant="caption"
                 color="text.secondary"
-                noWrap
+                sx={{
+                  fontSize: {
+                    sm: 10,
+                    md: 11,
+                  },
+
+                  lineHeight: 1.2,
+                }}
               >
-                {role}
+                {getRoleLabel()}
               </Typography>
+
             </Box>
+
+
+            {/* PROFILE ICON */}
+
+            <AccountCircleRounded
+              sx={{
+                display: {
+                  xs: "none",
+                  md: "block",
+                },
+
+                color:
+                  "#64748B",
+              }}
+            />
+
           </Box>
+
         </Box>
+
       </Toolbar>
     </AppBar>
   );
 };
 
-export default Navbar;
+export default TopNavbar;

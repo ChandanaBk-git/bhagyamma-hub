@@ -1,7 +1,8 @@
-
 const jwt = require("jsonwebtoken");
 const ApiError = require("../utils/ApiError");
 const User = require("../models/user.model");
+const PackagingStaff = require("../models/packagingStaff.model");
+const Wholesaler = require("../models/wholesaler.model");
 
 // =====================================
 // AUTHENTICATION MIDDLEWARE
@@ -48,21 +49,68 @@ const protect = async (req, res, next) => {
             );
         }
 
-        // Reject deleted/deactivated member JWTs, including tokens still present
-        // on another device. Packaging staff use their separate identity model.
-        if (!decoded.packagingStaffId) {
-            const account = await User.findById(decoded.id).select("isActive role");
-            if (!account || account.isActive === false) {
-                return next(new ApiError(401, "This account is inactive or has been deleted"));
+        const role = String(decoded.role || "").trim().toUpperCase();
+
+        // 1. PACKAGING STAFF IDENTITY
+        if (role === "PACKAGING" || decoded.packagingStaffId) {
+            const staffId = decoded.packagingStaffId || decoded.id;
+            const staff = await PackagingStaff.findById(staffId).select("isActive loginId");
+
+            if (!staff || staff.isActive === false) {
+                return next(
+                    new ApiError(401, "This packaging account is inactive or has been deleted")
+                );
             }
+
+            req.user = {
+                id: String(staff._id),
+                _id: String(staff._id),
+                userId: staff.loginId,
+                packagingStaffId: String(staff._id),
+                loginId: staff.loginId,
+                role: "PACKAGING",
+            };
+
+            return next();
+        }
+
+        // 2. WHOLESALER IDENTITY
+        if (role === "WHOLESALER" || decoded.wholesalerId) {
+            const wholesalerId = decoded.wholesalerId || decoded.id;
+            const wholesaler = await Wholesaler.findById(wholesalerId).select("isActive username wholesalerId");
+
+            if (!wholesaler || wholesaler.isActive === false) {
+                return next(
+                    new ApiError(401, "This wholesale account is inactive or has been deleted")
+                );
+            }
+
+            req.user = {
+                id: String(wholesaler._id),
+                _id: String(wholesaler._id),
+                userId: wholesaler.wholesalerId,
+                wholesalerId: String(wholesaler._id),
+                username: wholesaler.username,
+                role: "WHOLESALER",
+            };
+
+            return next();
+        }
+
+        // 3. NORMAL USER / MEMBER / MANAGER / ADMIN IDENTITY
+        const account = await User.findById(decoded.id).select("isActive role");
+        if (!account || account.isActive === false) {
+            return next(
+                new ApiError(401, "This account is inactive or has been deleted")
+            );
         }
 
         req.user = {
             id: decoded.id,
             userId: decoded.userId || decoded.id,
-            packagingStaffId: decoded.packagingStaffId || null,
+            packagingStaffId: null,
             loginId: decoded.loginId || null,
-            role: decoded.role || null,
+            role: account.role || decoded.role || null,
         };
 
         return next();

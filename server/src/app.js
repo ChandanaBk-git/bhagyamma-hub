@@ -1,4 +1,3 @@
-
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
@@ -19,7 +18,6 @@ const kycRoutes = require("./routes/kyc.routes");
 // =====================================
 
 app.use(helmet());
-
 
 const allowedOrigins = [
     ...(process.env.CLIENT_URL || "")
@@ -67,11 +65,8 @@ app.use(
     })
 );
 
-
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true }));
-
-
 
 // =====================================
 // ROUTE IMPORTS
@@ -95,11 +90,9 @@ const orderRoutes = require("./routes/order.routes");
 // Phonepay Integration
 const phonepeRoutes = require("./routes/phonepe.routes");
 
-
 const membershipPhonePeRoutes = require(
   "./routes/membershipPhonePe.routes"
 );
-
 
 // Admin
 const adminRoutes = require("./routes/admin.routes");
@@ -119,10 +112,11 @@ const commissionRoutes = require("./routes/commission.routes");
 // Packaging
 const packagingRoutes = require("./routes/packaging.routes");
 
+// Wholesale
+const wholesaleRoutes = require("./routes/wholesale.routes");
+
 // Notifications
 const notificationRoutes = require("./routes/notification.routes");
-
-
 
 // =====================================
 // API ROUTES
@@ -141,15 +135,12 @@ app.use("/api/v1/orders", orderRoutes);
 // PhonePe Payment API
 app.use("/api/v1/payment/phonepe", phonepeRoutes);
 
-
 app.use(
   "/api/v1/payment/membership-phonepe",
   membershipPhonePeRoutes
 );
 
-
 app.use("/api/v1/kyc", kycRoutes);
-
 
 app.use("/api/v1/admin", adminRoutes);
 
@@ -166,6 +157,9 @@ app.use("/api/v1/commission", commissionRoutes);
 app.use("/api/v1/commissions", commissionRoutes);
 
 app.use("/api/v1/packaging", packagingRoutes);
+
+// Wholesale API
+app.use("/api/v1/wholesale", wholesaleRoutes);
 
 // Contact Form
 app.use("/api/v1/contact", contactRoutes);

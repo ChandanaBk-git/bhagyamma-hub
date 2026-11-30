@@ -1,500 +1,210 @@
+import { useEffect, useState } from "react";
 import {
   Alert,
   Box,
   Button,
+  Card,
+  CardContent,
   CircularProgress,
-  Container,
-  Divider,
-  Paper,
+  Stack,
   Typography,
 } from "@mui/material";
 import {
-  CheckCircle,
+  CheckCircleOutline,
   ErrorOutline,
-  HourglassTop,
+  HourglassEmpty,
 } from "@mui/icons-material";
-import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import {
-  verifyPhonePePayment,
-  verifyMembershipPhonePePayment,
-} from "../../services/payment.service";
-import { useCart } from "../../context/CartContext";
+import api from "../../api/axios";
 
-const PENDING_SESSION_KEY =
-  "bhagyamma_pending_checkout_session";
+const getStoredUserRole = () => {
+  try {
+    const raw =
+      localStorage.getItem("user") || sessionStorage.getItem("user") || "{}";
+    const parsed = JSON.parse(raw);
+    return String(parsed?.role || "").trim().toUpperCase();
+  } catch {
+    return "";
+  }
+};
 
 const PhonePeCallback = () => {
   const navigate = useNavigate();
-  const { clearAll } = useCart();
   const [searchParams] = useSearchParams();
 
-  const merchantOrderId = searchParams.get("merchantOrderId");
-  const paymentType = String(
-    searchParams.get("type") || "order"
-  ).toLowerCase();
+  const [status, setStatus] = useState("CHECKING"); // CHECKING | PAID | PENDING | FAILED
+  const [message, setMessage] = useState(
+    "Verifying your PhonePe payment, please wait..."
+  );
 
-  const isMembership = paymentType === "membership";
+  const role = getStoredUserRole();
 
-  const authToken =
-    localStorage.getItem("token") ||
-    sessionStorage.getItem("token");
-
-  const isMember = Boolean(authToken);
-
-  const membershipPaymentOrigin =
-    sessionStorage.getItem(
-      "bhagyamma_membership_payment_origin"
-    ) || "profile";
-
-  const [status, setStatus] = useState("VERIFYING");
-  const [details, setDetails] = useState(null);
-  const [error, setError] = useState("");
-  const [checkAgain, setCheckAgain] = useState(0);
-
-  const clearAllRef = useRef(clearAll);
+  const getRedirectDestination = () => {
+    if (role === "WHOLESALER") return "/wholesaler/dashboard";
+    if (role === "MEMBER") return "/member/orders";
+    return "/orders";
+  };
 
   useEffect(() => {
-    clearAllRef.current = clearAll;
-  }, [clearAll]);
+    let isMounted = true;
+    let redirectTimer = null;
 
-  useEffect(() => {
-    if (!merchantOrderId) {
-      setStatus("FAILED");
-      setError(
-        "Payment reference was not found. Please check your orders or retry."
-      );
-      return undefined;
-    }
+    const verifyPayment = async () => {
+      const merchantOrderId =
+        searchParams.get("merchantOrderId") ||
+        searchParams.get("merchantTransactionId") ||
+        searchParams.get("transactionId") ||
+        searchParams.get("orderId") ||
+        "";
 
-    let cancelled = false;
-    let timer;
-    let attempts = 0;
-    const maxAttempts = 20;
-
-    const verify = async () => {
       try {
-        attempts += 1;
-        setError("");
+        const query = merchantOrderId
+          ? `?merchantOrderId=${encodeURIComponent(merchantOrderId)}`
+          : "";
 
-        let result;
+        const res = await api.get(`/payment/phonepe/status${query}`);
+        const payload = res?.data?.data || res?.data || {};
+        const paymentState = String(
+          payload?.paymentStatus || payload?.state || payload?.status || ""
+        )
+          .trim()
+          .toUpperCase();
 
-        if (isMembership) {
-          result = await verifyMembershipPhonePePayment(
-            merchantOrderId
+        if (!isMounted) return;
+
+        if (
+          paymentState === "PAID" ||
+          paymentState === "COMPLETED" ||
+          paymentState === "SUCCESS"
+        ) {
+          setStatus("PAID");
+          setMessage(
+            role === "WHOLESALER"
+              ? "Wholesale payment successful! Redirecting to your Wholesale Dashboard..."
+              : "Payment successful! Redirecting to your orders..."
+          );
+
+          redirectTimer = window.setTimeout(() => {
+            navigate(getRedirectDestination(), { replace: true });
+          }, 2200);
+        } else if (
+          paymentState === "FAILED" ||
+          paymentState === "DECLINED" ||
+          paymentState === "CANCELLED"
+        ) {
+          setStatus("FAILED");
+          setMessage(
+            payload?.message ||
+              "Payment failed or was cancelled. You can retry payment from your dashboard."
           );
         } else {
-          let pendingSession;
-
-          try {
-            pendingSession = JSON.parse(
-              sessionStorage.getItem(PENDING_SESSION_KEY) ||
-                "null"
-            );
-          } catch {
-            pendingSession = null;
-          }
-
-          if (
-            !pendingSession?.merchantOrderId ||
-            !pendingSession?.sessionToken
-          ) {
-            throw new Error(
-              "Your checkout session is missing. Check your order status before trying again."
-            );
-          }
-
-          if (
-            pendingSession.merchantOrderId !== merchantOrderId
-          ) {
-            throw new Error(
-              "The payment reference does not match your checkout session."
-            );
-          }
-
-          result = await verifyPhonePePayment(
-            pendingSession.merchantOrderId,
-            pendingSession.sessionToken
+          setStatus("PENDING");
+          setMessage(
+            payload?.message ||
+              "Payment is still being confirmed by PhonePe. Please check your dashboard in a moment."
           );
         }
-
-        if (cancelled) return;
-
-        // payment.service.js returns response.data.data.
-        result =
-          result?.data?.data ??
-          result?.data ??
-          result ??
-          {};
-
-        setDetails(result);
-
-        const paymentStatus = String(
-          result?.paymentStatus ||
-            result?.order?.paymentStatus ||
-            result?.status ||
-            ""
-        ).toUpperCase();
-
-        const membershipActive =
-          String(result?.membershipStatus || "").toLowerCase() ===
-          "active";
-
-        if (isMembership) {
-          if (
-            paymentStatus === "COMPLETED" ||
-            paymentStatus === "PAID" ||
-            membershipActive
-          ) {
-            setStatus("SUCCESS");
-
-            sessionStorage.removeItem(
-              "bhagyamma_pending_membership_payment"
-            );
-            sessionStorage.removeItem(
-              "bhagyamma_membership_payment_origin"
-            );
-            return;
-          }
-
-          if (
-            ["FAILED", "FAILURE", "CANCELLED"].includes(
-              paymentStatus
-            )
-          ) {
-            setStatus("FAILED");
-            setError(
-              "Membership payment failed. Your membership has not been activated."
-            );
-            return;
-          }
-        } else {
-          const orderPaymentStatus = String(
-            result?.order?.paymentStatus ||
-              result?.paymentStatus ||
-              ""
-          ).toUpperCase();
-
-          if (
-            result?.success === true &&
-            (orderPaymentStatus === "PAID" ||
-              result?.alreadyPaid === true)
-          ) {
-            setStatus("SUCCESS");
-
-            try {
-              await clearAllRef.current?.();
-            } catch (cartError) {
-              console.error(
-                "Payment confirmed, but cart cleanup failed:",
-                cartError
-              );
-            }
-
-            sessionStorage.removeItem(PENDING_SESSION_KEY);
-            sessionStorage.removeItem(
-              "bhagyamma_guest_payment_token"
-            );
-            sessionStorage.removeItem(
-              "bhagyamma_pending_payment"
-            );
-            sessionStorage.removeItem(
-              "bhagyamma_pending_cart"
-            );
-            return;
-          }
-
-          if (
-            ["FAILED", "FAILURE", "CANCELLED"].includes(
-              paymentStatus
-            )
-          ) {
-            setStatus("FAILED");
-            setError(
-              "Product payment failed. Your order was not confirmed. You can return to the product page and try again."
-            );
-            return;
-          }
-        }
-
-        if (attempts >= maxAttempts) {
-          setStatus("ERROR");
-          setError(
-            "Payment status is still pending. Check the status again before making another payment."
-          );
-          return;
-        }
-
-        setStatus("PENDING");
-        timer = setTimeout(verify, 3000);
       } catch (err) {
-        if (cancelled) return;
-
-        setError(
+        if (!isMounted) return;
+        console.error("PhonePe callback verification error:", err);
+        setStatus("PENDING");
+        setMessage(
           err?.response?.data?.message ||
-            err?.message ||
-            "Unable to verify your payment."
+            "Could not confirm payment status immediately. Please check your dashboard."
         );
-        setStatus("ERROR");
       }
     };
 
-    setStatus("VERIFYING");
-    verify();
+    verifyPayment();
 
     return () => {
-      cancelled = true;
-      clearTimeout(timer);
+      isMounted = false;
+      if (redirectTimer) window.clearTimeout(redirectTimer);
     };
-  }, [
-    merchantOrderId,
-    isMembership,
-    checkAgain,
-  ]);
+  }, [navigate, role, searchParams]);
 
-  const formatAmount = (amount) => {
-    const value = Number(amount);
-
-    return Number.isFinite(value)
-      ? `₹${value.toLocaleString("en-IN", {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        })}`
-      : "Unavailable";
-  };
-
-  const renderPage = (content) => (
-    <Container maxWidth="sm" sx={{ py: { xs: 4, sm: 8 } }}>
-      <Paper
-        elevation={3}
+  return (
+    <Box
+      sx={{
+        minHeight: "100vh",
+        bgcolor: "#F5F7FA",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        px: 2,
+      }}
+    >
+      <Card
+        elevation={0}
         sx={{
-          p: { xs: 3, sm: 5 },
+          width: "100%",
+          maxWidth: 460,
+          borderRadius: 3,
+          border: "1px solid #DDE7DE",
           textAlign: "center",
-          borderRadius: 4,
         }}
       >
-        {content}
-      </Paper>
-    </Container>
-  );
+        <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
+          <Stack spacing={2} alignItems="center">
+            {status === "CHECKING" && (
+              <CircularProgress size={48} sx={{ color: "#5F259F" }} />
+            )}
 
-  if (status === "VERIFYING") {
-    return renderPage(
-      <>
-        <CircularProgress size={60} color="success" />
-        <Typography variant="h5" fontWeight={700} sx={{ mt: 3 }}>
-          Verifying Payment
-        </Typography>
-        <Typography color="text.secondary" sx={{ mt: 1 }}>
-          Please wait while we confirm your PhonePe payment.
-        </Typography>
-      </>
-    );
-  }
+            {status === "PAID" && (
+              <CheckCircleOutline sx={{ fontSize: 58, color: "#2E7D32" }} />
+            )}
 
-  if (status === "PENDING") {
-    return renderPage(
-      <>
-        <HourglassTop
-          sx={{ fontSize: 70, color: "warning.main" }}
-        />
-        <Typography variant="h5" fontWeight={700} sx={{ mt: 2 }}>
-          Payment Verification in Progress
-        </Typography>
-        <Typography color="text.secondary" sx={{ mt: 1 }}>
-          Your payment is being confirmed. Please wait.
-        </Typography>
-      </>
-    );
-  }
+            {status === "PENDING" && (
+              <HourglassEmpty sx={{ fontSize: 58, color: "#ED6C02" }} />
+            )}
 
-  if (status === "SUCCESS") {
-    return renderPage(
-      <>
-        <CheckCircle
-          sx={{ fontSize: 85, color: "success.main" }}
-        />
-        <Typography variant="h4" fontWeight={800} sx={{ mt: 2 }}>
-          {isMembership
-            ? "Registration Payment Successful!"
-            : "Payment Successful!"}
-        </Typography>
-        <Typography color="text.secondary" sx={{ mt: 1 }}>
-          {isMembership
-            ? "Your ₹2,000 payment is verified and your membership is active."
-            : "Your payment has been successfully verified."}
-        </Typography>
+            {status === "FAILED" && (
+              <ErrorOutline sx={{ fontSize: 58, color: "#D32F2F" }} />
+            )}
 
-        <Alert severity="success" sx={{ mt: 3 }}>
-          Payment confirmed by PhonePe
-        </Alert>
+            <Typography variant="h6" fontWeight={800}>
+              {status === "CHECKING" && "Confirming PhonePe Payment"}
+              {status === "PAID" && "Payment Successful"}
+              {status === "PENDING" && "Payment Processing"}
+              {status === "FAILED" && "Payment Not Completed"}
+            </Typography>
 
-        {isMembership ? (
-          <Button
-            fullWidth
-            variant="contained"
-            color="success"
-            sx={{ mt: 4 }}
-            onClick={() =>
-              navigate("/member/dashboard", {
-                replace: true,
-              })
-            }
-          >
-            Go to Member Dashboard
-          </Button>
-        ) : (
-          <>
-            <Box
-              sx={{
-                mt: 3,
-                p: 2.5,
-                border: "1px solid",
-                borderColor: "divider",
-                borderRadius: 3,
-                textAlign: "left",
-                overflowWrap: "anywhere",
-              }}
-            >
-              <Typography color="text.secondary" variant="body2">
-                Order ID
-              </Typography>
-              <Typography fontWeight={700} sx={{ mt: 0.5 }}>
-                {details?.order?.orderNumber ||
-                  details?.orderNumber ||
-                  details?.order?.orderId ||
-                  details?.orderId ||
-                  "Order reference unavailable"}
-              </Typography>
-
-              <Divider sx={{ my: 2 }} />
-
-              <Typography color="text.secondary" variant="body2">
-                Amount Received
-              </Typography>
-              <Typography
-                variant="h5"
-                fontWeight={800}
-                color="success.main"
-                sx={{ mt: 0.5 }}
-              >
-                {formatAmount(
-                  details?.order?.finalAmount ??
-                    details?.finalAmount ??
-                    details?.amount
-                )}
-              </Typography>
-            </Box>
-
-            <Button
-              variant="contained"
-              color="success"
-              fullWidth
-              sx={{ mt: 4 }}
-              onClick={() =>
-                navigate(isMember ? "/member/orders" : "/orders")
+            <Alert
+              severity={
+                status === "PAID"
+                  ? "success"
+                  : status === "FAILED"
+                  ? "error"
+                  : "info"
               }
+              sx={{ width: "100%", borderRadius: 2, textAlign: "left" }}
             >
-              View My Orders
-            </Button>
-          </>
-        )}
-      </>
-    );
-  }
+              {message}
+            </Alert>
 
-  return renderPage(
-    <>
-      <ErrorOutline
-        sx={{ fontSize: 80, color: "error.main" }}
-      />
-
-      <Typography variant="h5" fontWeight={700} sx={{ mt: 2 }}>
-        {status === "ERROR"
-          ? "Payment Status Not Confirmed"
-          : isMembership
-          ? "Membership Payment Failed"
-          : "Product Payment Failed"}
-      </Typography>
-
-      <Typography color="text.secondary" sx={{ mt: 1 }}>
-        {isMembership
-          ? "Your membership is not active. Please check your payment status or retry from your profile."
-          : "Your order has not been confirmed. Do not pay again until you check the payment status."}
-      </Typography>
-
-      {error && (
-        <Alert
-          severity="warning"
-          sx={{ mt: 3, textAlign: "left" }}
-        >
-          {error}
-        </Alert>
-      )}
-
-      {status === "ERROR" && (
-        <Button
-          variant="outlined"
-          fullWidth
-          sx={{ mt: 3 }}
-          onClick={() => {
-            setError("");
-            setStatus("VERIFYING");
-            setCheckAgain((value) => value + 1);
-          }}
-        >
-          Check Payment Status Again
-        </Button>
-      )}
-
-      {isMembership ? (
-        <Button
-          variant="contained"
-          color="success"
-          fullWidth
-          sx={{ mt: 4 }}
-          onClick={() => {
-            const destination =
-              membershipPaymentOrigin === "registration"
-                ? "/register"
-                : "/member/profile";
-
-            sessionStorage.removeItem(
-              "bhagyamma_membership_payment_origin"
-            );
-
-            navigate(destination, {
-              replace: true,
-            });
-          }}
-        >
-          {membershipPaymentOrigin === "registration"
-            ? "Back to Create Account"
-            : "Go to Profile"}
-        </Button>
-      ) : (
-        <Button
-          variant="contained"
-          color="success"
-          fullWidth
-          sx={{ mt: 4 }}
-          onClick={() => {
-            const productId =
-              details?.productId ||
-              details?.product?._id ||
-              details?.items?.[0]?.productId ||
-              details?.items?.[0]?.product?._id;
-
-            navigate(
-              productId ? `/products/${productId}` : "/products",
-              { replace: true }
-            );
-          }}
-        >
-          Back to Product Page
-        </Button>
-      )}
-    </>
+            {status !== "CHECKING" && (
+              <Button
+                fullWidth
+                variant="contained"
+                color="success"
+                onClick={() => navigate(getRedirectDestination(), { replace: true })}
+                sx={{
+                  mt: 1,
+                  py: 1.2,
+                  borderRadius: 2,
+                  fontWeight: 700,
+                  textTransform: "none",
+                }}
+              >
+                {role === "WHOLESALER"
+                  ? "Go to Wholesale Dashboard"
+                  : "Go to My Orders"}
+              </Button>
+            )}
+          </Stack>
+        </CardContent>
+      </Card>
+    </Box>
   );
 };
 

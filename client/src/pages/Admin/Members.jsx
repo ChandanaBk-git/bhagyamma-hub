@@ -2,9 +2,13 @@ import { useEffect, useState } from "react";
 import {
   Box,
   Button,
+  Card,
+  CardContent,
   Chip,
   CircularProgress,
+  Divider,
   Paper,
+  Stack,
   Table,
   TableBody,
   TableCell,
@@ -14,6 +18,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import EditIcon from "@mui/icons-material/Edit";
 import { useNavigate } from "react-router-dom";
 import { getAllMembers } from "../../services/admin.service";
 
@@ -24,10 +29,6 @@ const Members = () => {
   const [filtered, setFiltered] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // =========================================
-  // FETCH MEMBERS
-  // =========================================
-
   useEffect(() => {
     fetchMembers();
   }, []);
@@ -35,9 +36,6 @@ const Members = () => {
   const fetchMembers = async () => {
     try {
       const response = await getAllMembers();
-
-      console.log("Admin Members:", response);
-
       if (response.success) {
         setMembers(response.data || []);
         setFiltered(response.data || []);
@@ -48,10 +46,6 @@ const Members = () => {
       setLoading(false);
     }
   };
-
-  // =========================================
-  // SEARCH
-  // =========================================
 
   const handleSearch = (e) => {
     const value = e.target.value.toLowerCase().trim();
@@ -69,22 +63,18 @@ const Members = () => {
     setFiltered(result);
   };
 
-  // =========================================
-  // LOADING
-  // =========================================
-
   if (loading) {
     return (
       <Box
         sx={{
           width: "100%",
-          minHeight: "150px",
+          minHeight: "200px",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
         }}
       >
-        <CircularProgress size={25} />
+        <CircularProgress color="success" size={26} />
       </Box>
     );
   }
@@ -93,106 +83,39 @@ const Members = () => {
     <Box
       sx={{
         width: "100%",
-        maxWidth: "100%",
+        maxWidth: { xs: "100%", xl: "1440px" },
         minWidth: 0,
-
-        margin: 0,
-
+        mx: "auto",
         boxSizing: "border-box",
-
         overflowX: "hidden",
-
-        /*
-         * IMPORTANT:
-         * Keep complete content below the fixed navbar.
-         */
-        paddingTop: {
-          xs: "14px",
-          sm: "16px",
-          md: "4px",
-        },
-
-        paddingLeft: {
-          xs: "8px",
-          sm: "14px",
-          md: 0,
-        },
-
-        paddingRight: {
-          xs: "8px",
-          sm: "14px",
-          md: 0,
-        },
+        px: { xs: 1.25, sm: 2, md: 2.5, lg: 1 },
+        pt: { xs: 1.25, sm: 1.75, md: 1 },
+        pb: { xs: 3, sm: 4 },
       }}
     >
-      {/* =========================================
-          MEMBERS TITLE
-      ========================================= */}
-
-      <Typography
-        component="h1"
-        sx={{
-          display: "block",
-
-          position: "relative",
-
-          zIndex: 5,
-
-          visibility: "visible",
-
-          opacity: 1,
-
-          margin: 0,
-
-          padding: 0,
-
-          marginBottom: {
-            xs: "9px",
-            sm: "11px",
-            md: "16px",
-          },
-
-          fontSize: {
-            xs: "22px",
-            sm: "24px",
-            md: "28px",
-          },
-
-          lineHeight: {
-            xs: "27px",
-            sm: "30px",
-            md: "34px",
-          },
-
-          fontWeight: 700,
-
-          color: "#292929",
-        }}
+      {/* TITLE */}
+      <Stack
+        direction="row"
+        justifyContent="space-between"
+        alignItems="center"
+        sx={{ mb: { xs: 1.25, sm: 1.75, md: 2 } }}
       >
-        Members
-      </Typography>
+        <Typography
+          component="h1"
+          sx={{
+            m: 0,
+            fontSize: { xs: "21px", sm: "24px", md: "28px" },
+            lineHeight: 1.25,
+            fontWeight: 700,
+            color: "#292929",
+          }}
+        >
+          Members ({filtered.length})
+        </Typography>
+      </Stack>
 
-      {/* =========================================
-          SEARCH BOX
-      ========================================= */}
-
-      <Box
-        sx={{
-          width: "100%",
-
-          margin: 0,
-
-          padding: 0,
-
-          marginBottom: {
-            xs: "6px",
-            sm: "7px",
-            md: "12px",
-          },
-
-          boxSizing: "border-box",
-        }}
-      >
+      {/* SEARCH BOX */}
+      <Box sx={{ width: "100%", mb: { xs: 1.5, sm: 2 } }}>
         <TextField
           fullWidth
           variant="outlined"
@@ -200,603 +123,228 @@ const Members = () => {
           placeholder="Search by Name, User ID, Email, Mobile or Referral Code..."
           sx={{
             width: "100%",
-
-            margin: 0,
-
             "& .MuiOutlinedInput-root": {
-              width: "100%",
-
-              height: {
-                xs: "48px",
-                sm: "50px",
-                md: "52px",
-              },
-
-              padding: 0,
-
-              borderRadius: {
-                xs: "10px",
-                sm: "11px",
-                md: "12px",
-              },
-
+              height: { xs: "44px", sm: "48px", md: "50px" },
+              borderRadius: { xs: "10px", md: "12px" },
               backgroundColor: "#FFFFFF",
-
-              "& fieldset": {
-                borderColor: "#CFCFCF",
-                borderWidth: "1px",
-              },
-
-              "&:hover fieldset": {
-                borderColor: "#B5B5B5",
-              },
-
-              "&.Mui-focused fieldset": {
-                borderColor: "#2E7D32",
-              },
+              "& fieldset": { borderColor: "#CFCFCF" },
+              "&:hover fieldset": { borderColor: "#B5B5B5" },
+              "&.Mui-focused fieldset": { borderColor: "#2E7D32" },
             },
-
             "& .MuiInputBase-input": {
-              fontSize: {
-                xs: "12px",
-                sm: "13px",
-                md: "14px",
-              },
-
-              padding: {
-                xs: "0 12px",
-                sm: "0 13px",
-                md: "0 14px",
-              },
-
-              height: "100%",
-
-              boxSizing: "border-box",
-
-              whiteSpace: "nowrap",
-
-              overflow: "hidden",
-
-              textOverflow: "ellipsis",
-            },
-
-            "& .MuiInputBase-input::placeholder": {
-              opacity: 0.7,
-
-              fontSize: {
-                xs: "12px",
-                sm: "13px",
-                md: "14px",
-              },
+              fontSize: { xs: "12.5px", sm: "13.5px", md: "14px" },
+              px: { xs: "12px", sm: "14px" },
             },
           }}
         />
       </Box>
 
       {/* =========================================
-          TABLE
+          MOBILE VIEW (< 600px): MEMBER CARDS
+      ========================================= */}
+
+      <Stack spacing={1.25} sx={{ display: { xs: "flex", sm: "none" } }}>
+        {filtered.length > 0 ? (
+          filtered.map((member) => (
+            <Card
+              key={member._id}
+              elevation={0}
+              sx={{
+                borderRadius: 2,
+                border: "1px solid #D8D8D8",
+                bgcolor: "#FFFFFF",
+              }}
+            >
+              <CardContent sx={{ p: 1.5, "&:last-child": { pb: 1.5 } }}>
+                <Stack
+                  direction="row"
+                  justifyContent="space-between"
+                  alignItems="flex-start"
+                  spacing={1}
+                >
+                  <Box sx={{ minWidth: 0 }}>
+                    <Typography
+                      fontWeight={700}
+                      sx={{ fontSize: "14px", color: "#1F2937", wordBreak: "break-word" }}
+                    >
+                      {member.name || "-"}
+                    </Typography>
+                    <Typography sx={{ fontSize: "11.5px", color: "text.secondary" }}>
+                      ID: <b>{member.userId || "-"}</b> • {member.role || "-"}
+                    </Typography>
+                  </Box>
+
+                  <Chip
+                    size="small"
+                    label={member.isActive ? "Active" : "Inactive"}
+                    color={member.isActive ? "success" : "error"}
+                    sx={{ height: 21, fontSize: "10px", flexShrink: 0 }}
+                  />
+                </Stack>
+
+                <Box sx={{ mt: 1, fontSize: "12px", color: "#374151" }}>
+                  <Typography sx={{ fontSize: "12px", wordBreak: "break-all" }}>
+                    Email: {member.email || "-"}
+                  </Typography>
+                  <Typography sx={{ fontSize: "12px", mt: 0.25 }}>
+                    Mobile: {member.mobile || "-"} • Ref: <b>{member.referralCode || "-"}</b>
+                  </Typography>
+                </Box>
+
+                <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ mt: 1 }}>
+                  <Chip
+                    size="small"
+                    label={`KYC: ${member.kycStatus || "Pending"}`}
+                    color={
+                      member.kycStatus === "Verified"
+                        ? "success"
+                        : member.kycStatus === "Rejected"
+                          ? "error"
+                          : "warning"
+                    }
+                    variant="outlined"
+                    sx={{ height: 21, fontSize: "10px" }}
+                  />
+                  <Chip
+                    size="small"
+                    label={`Payment: ${member.paymentStatus || "Pending"}`}
+                    color={member.paymentStatus === "Paid" ? "success" : "warning"}
+                    variant="outlined"
+                    sx={{ height: 21, fontSize: "10px" }}
+                  />
+                </Stack>
+
+                <Divider sx={{ my: 1 }} />
+
+                <Button
+                  fullWidth
+                  variant="contained"
+                  color="success"
+                  size="small"
+                  startIcon={<EditIcon sx={{ fontSize: 15 }} />}
+                  onClick={() => navigate(`/admin/members/${member._id}`)}
+                  sx={{ textTransform: "none", fontSize: "12px", fontWeight: 600 }}
+                >
+                  Edit Member
+                </Button>
+              </CardContent>
+            </Card>
+          ))
+        ) : (
+          <Paper elevation={0} sx={{ p: 3, textAlign: "center", border: "1px solid #D8D8D8" }}>
+            <Typography fontSize="13px" color="text.secondary">
+              No Members Found
+            </Typography>
+          </Paper>
+        )}
+      </Stack>
+
+      {/* =========================================
+          TABLET & DESKTOP VIEW (>= 600px): TABLE
       ========================================= */}
 
       <TableContainer
         component={Paper}
         elevation={0}
         sx={{
+          display: { xs: "none", sm: "block" },
           width: "100%",
           maxWidth: "100%",
-
-          margin: 0,
-
-          padding: 0,
-
           border: "1px solid #CFCFCF",
-
-          borderRadius: {
-            xs: "9px",
-            sm: "10px",
-            md: "12px",
-          },
-
+          borderRadius: { sm: "10px", md: "12px" },
           backgroundColor: "#FFFFFF",
-
-          boxShadow: "none",
-
           overflowX: "auto",
-          overflowY: "hidden",
-
           WebkitOverflowScrolling: "touch",
-
-          "&::-webkit-scrollbar": {
-            height: "3px",
-          },
-
-          "&::-webkit-scrollbar-thumb": {
-            backgroundColor: "#BDBDBD",
-            borderRadius: "10px",
-          },
         }}
       >
         <Table
           sx={{
-            /*
-             * Smaller minimum width.
-             *
-             * This prevents the User ID column from
-             * wasting too much mobile space.
-             */
-            minWidth: {
-              xs: "850px",
-              sm: "1000px",
-              md: "1200px",
-            },
-
-            width: "max-content",
-
-            tableLayout: "auto",
-
+            minWidth: { sm: "980px", md: "1150px" },
+            width: "100%",
             borderCollapse: "collapse",
-
-            // =====================================
-            // ALL CELLS
-            // =====================================
-
             "& .MuiTableCell-root": {
               border: "1px solid #D6D6D6",
-
-              padding: {
-                xs: "5px 10px",
-                sm: "6px 12px",
-                md: "9px 14px",
-              },
-
-              fontSize: {
-                xs: "12px",
-                sm: "13px",
-                md: "14px",
-              },
-
-              lineHeight: {
-                xs: "1.2",
-                sm: "1.25",
-                md: "1.3",
-              },
-
+              padding: { sm: "6px 10px", md: "9px 14px" },
+              fontSize: { sm: "12.5px", md: "13.5px" },
               verticalAlign: "middle",
-
               color: "#222222",
-
-              backgroundColor: "#FFFFFF",
             },
-
-            // =====================================
-            // HEADER
-            // =====================================
-
             "& .MuiTableHead-root .MuiTableCell-root": {
               backgroundColor: "#F8F8F8",
-
               fontWeight: 700,
-
-              border: "1px solid #D0D0D0",
-
               whiteSpace: "nowrap",
             },
-
-            // =====================================
-            // COMPACT ROWS
-            // =====================================
-
-            "& .MuiTableRow-root": {
-              height: {
-                xs: "42px",
-                sm: "45px",
-                md: "50px",
-              },
+            "& .MuiTableBody-root .MuiTableRow-root:hover .MuiTableCell-root": {
+              backgroundColor: "#FAFAFA",
             },
-
-            // =====================================
-            // HOVER
-            // =====================================
-
-            "& .MuiTableBody-root .MuiTableRow-root:hover .MuiTableCell-root":
-              {
-                backgroundColor: "#FAFAFA",
-              },
           }}
         >
-          {/* =======================================
-              TABLE HEADER
-          ======================================= */}
-
           <TableHead>
-            <TableRow
-              sx={{
-                height: {
-                  xs: "40px !important",
-                  sm: "43px !important",
-                  md: "48px !important",
-                },
-              }}
-            >
-              <TableCell
-                sx={{
-                  /*
-                   * USER ID REDUCED
-                   */
-                  minWidth: {
-                    xs: "105px",
-                    sm: "115px",
-                    md: "125px",
-                  },
-
-                  width: {
-                    xs: "105px",
-                    sm: "115px",
-                  },
-
-                  whiteSpace: "nowrap",
-                }}
-              >
-                User ID
-              </TableCell>
-
-              <TableCell
-                sx={{
-                  minWidth: {
-                    xs: "185px",
-                    sm: "190px",
-                    md: "195px",
-                  },
-
-                  whiteSpace: "nowrap",
-                }}
-              >
-                Name
-              </TableCell>
-
-              <TableCell
-                sx={{
-                  minWidth: {
-                    xs: "230px",
-                    sm: "240px",
-                    md: "250px",
-                  },
-
-                  whiteSpace: "nowrap",
-                }}
-              >
-                Email
-              </TableCell>
-
-              <TableCell
-                sx={{
-                  minWidth: "135px",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                Mobile
-              </TableCell>
-
-              <TableCell
-                sx={{
-                  minWidth: "150px",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                Referral Code
-              </TableCell>
-
-              <TableCell
-                sx={{
-                  minWidth: "110px",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                Role
-              </TableCell>
-
-              <TableCell
-                sx={{
-                  minWidth: "105px",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                Active
-              </TableCell>
-
-              <TableCell
-                sx={{
-                  minWidth: "115px",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                KYC
-              </TableCell>
-
-              <TableCell
-                sx={{
-                  minWidth: "125px",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                Payment
-              </TableCell>
-
-              <TableCell
-                align="center"
-                sx={{
-                  minWidth: "95px",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                Action
-              </TableCell>
+            <TableRow>
+              <TableCell sx={{ minWidth: 110 }}>User ID</TableCell>
+              <TableCell sx={{ minWidth: 170 }}>Name</TableCell>
+              <TableCell sx={{ minWidth: 220 }}>Email</TableCell>
+              <TableCell sx={{ minWidth: 125 }}>Mobile</TableCell>
+              <TableCell sx={{ minWidth: 135 }}>Referral Code</TableCell>
+              <TableCell sx={{ minWidth: 100 }}>Role</TableCell>
+              <TableCell sx={{ minWidth: 95 }}>Active</TableCell>
+              <TableCell sx={{ minWidth: 105 }}>KYC</TableCell>
+              <TableCell sx={{ minWidth: 110 }}>Payment</TableCell>
+              <TableCell align="center" sx={{ minWidth: 85 }}>Action</TableCell>
             </TableRow>
           </TableHead>
-
-          {/* =======================================
-              TABLE BODY
-          ======================================= */}
 
           <TableBody>
             {filtered.length > 0 ? (
               filtered.map((member) => (
                 <TableRow key={member._id}>
-                  {/* USER ID */}
-
-                  <TableCell
-                    sx={{
-                      minWidth: {
-                        xs: "105px",
-                        sm: "115px",
-                      },
-
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {member.userId || "-"}
-                  </TableCell>
-
-                  {/* NAME */}
-
-                  <TableCell
-                    sx={{
-                      minWidth: {
-                        xs: "185px",
-                        sm: "190px",
-                      },
-
-                      maxWidth: {
-                        xs: "200px",
-                        sm: "220px",
-                      },
-
-                      whiteSpace: "normal",
-
-                      wordBreak: "break-word",
-
-                      lineHeight: {
-                        xs: "1.2",
-                        sm: "1.25",
-                      },
-                    }}
-                  >
-                    {member.name || "-"}
-                  </TableCell>
-
-                  {/* EMAIL */}
-
-                  <TableCell
-                    sx={{
-                      minWidth: {
-                        xs: "230px",
-                        sm: "240px",
-                      },
-
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {member.email || "-"}
-                  </TableCell>
-
-                  {/* MOBILE */}
-
-                  <TableCell
-                    sx={{
-                      minWidth: "135px",
-
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {member.mobile || "-"}
-                  </TableCell>
-
-                  {/* REFERRAL CODE */}
-
-                  <TableCell
-                    sx={{
-                      minWidth: "150px",
-
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {member.referralCode || "-"}
-                  </TableCell>
-
-                  {/* ROLE */}
-
-                  <TableCell
-                    sx={{
-                      minWidth: "110px",
-
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {member.role || "-"}
-                  </TableCell>
-
-                  {/* ACTIVE */}
-
-                  <TableCell
-                    sx={{
-                      minWidth: "105px",
-                    }}
-                  >
+                  <TableCell sx={{ whiteSpace: "nowrap" }}>{member.userId || "-"}</TableCell>
+                  <TableCell sx={{ wordBreak: "break-word" }}>{member.name || "-"}</TableCell>
+                  <TableCell sx={{ whiteSpace: "nowrap" }}>{member.email || "-"}</TableCell>
+                  <TableCell sx={{ whiteSpace: "nowrap" }}>{member.mobile || "-"}</TableCell>
+                  <TableCell sx={{ whiteSpace: "nowrap" }}>{member.referralCode || "-"}</TableCell>
+                  <TableCell sx={{ whiteSpace: "nowrap" }}>{member.role || "-"}</TableCell>
+                  <TableCell>
                     <Chip
                       size="small"
-                      label={
-                        member.isActive
-                          ? "Active"
-                          : "Inactive"
-                      }
-                      color={
-                        member.isActive
-                          ? "success"
-                          : "error"
-                      }
-                      sx={{
-                        height: {
-                          xs: "20px",
-                          sm: "21px",
-                          md: "24px",
-                        },
-
-                        fontSize: {
-                          xs: "9px",
-                          sm: "10px",
-                          md: "11px",
-                        },
-
-                        "& .MuiChip-label": {
-                          padding: {
-                            xs: "0 6px",
-                            sm: "0 7px",
-                          },
-                        },
-                      }}
+                      label={member.isActive ? "Active" : "Inactive"}
+                      color={member.isActive ? "success" : "error"}
+                      sx={{ height: 22, fontSize: "10.5px" }}
                     />
                   </TableCell>
-
-                  {/* KYC */}
-
-                  <TableCell
-                    sx={{
-                      minWidth: "115px",
-                    }}
-                  >
+                  <TableCell>
                     <Chip
                       size="small"
-                      label={
-                        member.kycStatus || "Pending"
-                      }
+                      label={member.kycStatus || "Pending"}
                       color={
                         member.kycStatus === "Verified"
                           ? "success"
                           : member.kycStatus === "Rejected"
-                          ? "error"
-                          : "warning"
+                            ? "error"
+                            : "warning"
                       }
-                      sx={{
-                        height: {
-                          xs: "20px",
-                          sm: "21px",
-                          md: "24px",
-                        },
-
-                        fontSize: {
-                          xs: "9px",
-                          sm: "10px",
-                          md: "11px",
-                        },
-
-                        "& .MuiChip-label": {
-                          padding: {
-                            xs: "0 6px",
-                            sm: "0 7px",
-                          },
-                        },
-                      }}
+                      sx={{ height: 22, fontSize: "10.5px" }}
                     />
                   </TableCell>
-
-                  {/* PAYMENT */}
-
-                  <TableCell
-                    sx={{
-                      minWidth: "125px",
-                    }}
-                  >
+                  <TableCell>
                     <Chip
                       size="small"
-                      label={
-                        member.paymentStatus || "Pending"
-                      }
-                      color={
-                        member.paymentStatus === "Paid"
-                          ? "success"
-                          : "warning"
-                      }
-                      sx={{
-                        height: {
-                          xs: "20px",
-                          sm: "21px",
-                          md: "24px",
-                        },
-
-                        fontSize: {
-                          xs: "9px",
-                          sm: "10px",
-                          md: "11px",
-                        },
-
-                        "& .MuiChip-label": {
-                          padding: {
-                            xs: "0 6px",
-                            sm: "0 7px",
-                          },
-                        },
-                      }}
+                      label={member.paymentStatus || "Pending"}
+                      color={member.paymentStatus === "Paid" ? "success" : "warning"}
+                      sx={{ height: 22, fontSize: "10.5px" }}
                     />
                   </TableCell>
-
-                  {/* ACTION */}
-
-                  <TableCell
-                    align="center"
-                    sx={{
-                      minWidth: "95px",
-                    }}
-                  >
+                  <TableCell align="center">
                     <Button
                       variant="contained"
+                      color="success"
                       size="small"
-                      onClick={() =>
-                        navigate(
-                          `/admin/members/${member._id}`
-                        )
-                      }
+                      onClick={() => navigate(`/admin/members/${member._id}`)}
                       sx={{
-                        minWidth: "50px",
-
-                        height: {
-                          xs: "24px",
-                          sm: "26px",
-                          md: "29px",
-                        },
-
-                        padding: {
-                          xs: "2px 7px",
-                          sm: "3px 8px",
-                          md: "4px 9px",
-                        },
-
-                        fontSize: {
-                          xs: "9px",
-                          sm: "10px",
-                          md: "11px",
-                        },
-
+                        minWidth: 52,
+                        height: 28,
+                        fontSize: "11px",
                         textTransform: "none",
-
                         borderRadius: "5px",
                       }}
                     >
@@ -807,17 +355,7 @@ const Members = () => {
               ))
             ) : (
               <TableRow>
-                <TableCell
-                  colSpan={10}
-                  align="center"
-                  sx={{
-                    padding:
-                      "20px !important",
-
-                    fontSize:
-                      "12px !important",
-                  }}
-                >
+                <TableCell colSpan={10} align="center" sx={{ py: 3 }}>
                   No Members Found
                 </TableCell>
               </TableRow>

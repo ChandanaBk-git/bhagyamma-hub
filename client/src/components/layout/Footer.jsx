@@ -1,5 +1,4 @@
 import { useState } from "react";
-
 import {
   Box,
   Container,
@@ -8,18 +7,16 @@ import {
   Link,
   Divider,
 } from "@mui/material";
-
 import {
-  Email,
-  Phone,
+  EmailOutlined,
+  PhoneOutlined,
+  LocationOnOutlined,
   Facebook,
   Instagram,
-  YouTube,
-  LocationOn,
+  WhatsApp,
   KeyboardArrowDown,
   KeyboardArrowUp,
 } from "@mui/icons-material";
-
 import { Link as RouterLink } from "react-router-dom";
 
 const Footer = () => {
@@ -34,80 +31,38 @@ const Footer = () => {
 
   const policyLinks = [
     { label: "All Policies", path: "/policies" },
-    {
-      label: "Terms & Conditions",
-      path: "/policies/terms-and-conditions",
-    },
-    {
-      label: "Privacy Policy",
-      path: "/policies/privacy-policy",
-    },
-    {
-      label: "Shipping & Delivery",
-      path: "/policies/shipping-delivery",
-    },
-    {
-      label: "Returns & Refunds",
-      path: "/policies/cancellation-returns-refunds",
-    },
-    {
-      label: "Account & Conduct",
-      path: "/policies/account-conduct-supervisor",
-    },
-    {
-      label: "Customer Support",
-      path: "/policies/grievance-customer-support",
-    },
-    {
-      label: "Product Info & Pricing",
-      path: "/policies/product-information-pricing",
-    },
-    {
-      label: "Direct Selling Disclosure",
-      path: "/policies/direct-selling-disclosures",
-    },
+    { label: "Terms & Conditions", path: "/policies/terms-and-conditions" },
+    { label: "Privacy Policy", path: "/policies/privacy-policy" },
+    { label: "Shipping & Delivery", path: "/policies/shipping-delivery" },
+    { label: "Returns & Refunds", path: "/policies/cancellation-returns-refunds" },
+    { label: "Account & Conduct", path: "/policies/account-conduct-supervisor" },
+    { label: "Customer Support", path: "/policies/grievance-customer-support" },
+    { label: "Product Info & Pricing", path: "/policies/product-information-pricing" },
+    { label: "Direct Selling Disclosure", path: "/policies/direct-selling-disclosures" },
   ];
 
-  const headingStyles = {
-    color: "#FFFFFF",
-    fontSize: "0.78rem",
+  const whatsappUrl =
+    "https://wa.me/917975117387?text=Hello%20Bhagyamma%20Hub%2C%20I%20would%20like%20to%20know%20more.";
+
+  const headingStyle = {
+    color: "#E6CF8E",
+    fontSize: "0.66rem",
     fontWeight: 700,
-    mb: 0.6,
-    letterSpacing: "0.2px",
+    letterSpacing: "1px",
     textTransform: "uppercase",
+    mb: 0.45,
   };
 
-  const linkStyles = {
-    color: "rgba(255,255,255,0.82)",
-    fontSize: "0.72rem",
-    lineHeight: 1.5,
-    width: "fit-content",
-    maxWidth: "100%",
+  const linkStyle = {
+    color: "rgba(255, 255, 255, 0.8)",
+    fontSize: "0.68rem",
+    lineHeight: 1.45,
     textDecoration: "none",
     overflowWrap: "anywhere",
     transition: "color 0.2s ease",
     "&:hover": {
-      color: "#D4E8C8",
-      textDecoration: "underline",
+      color: "#E6CF8E",
     },
-    "&:focus-visible": {
-      outline: "2px solid #D4E8C8",
-      outlineOffset: "2px",
-    },
-  };
-
-  const contactText = {
-    fontSize: "0.71rem",
-    lineHeight: 1.45,
-    color: "rgba(255,255,255,0.85)",
-    overflowWrap: "anywhere",
-  };
-
-  const iconStyle = {
-    fontSize: 14,
-    color: "#D4E8C8",
-    flexShrink: 0,
-    mt: "2px",
   };
 
   return (
@@ -115,69 +70,78 @@ const Footer = () => {
       component="footer"
       sx={{
         width: "100%",
-        maxWidth: "100%",
-        boxSizing: "border-box",
-        bgcolor: "#174D20",
+        bgcolor: "#113818",
+        borderTop: "2px solid #C59B3B",
         color: "#FFFFFF",
-        mt: 0,
-        pt: { xs: 1.75, sm: 2.25 },
-        pb: { xs: 1.25, sm: 1.5 },
-        overflow: "hidden",
+        m: 0,
+        pt: { xs: 1.5, sm: 1.75 },
+        pb: { xs: 1, sm: 1.25 },
+        boxSizing: "border-box",
       }}
     >
       <Container
-        maxWidth="lg"
+        maxWidth="xl"
         sx={{
-          boxSizing: "border-box",
-          px: { xs: 1.75, sm: 3 },
+          px: { xs: 1.75, sm: 2.5, md: 3.5 },
         }}
       >
         <Grid
           container
           columnSpacing={{ xs: 1.5, sm: 2.5, md: 3 }}
-          rowSpacing={{ xs: 1.5, sm: 2 }}
+          rowSpacing={{ xs: 1.25, sm: 1.5 }}
           alignItems="flex-start"
         >
-          {/* BRAND */}
-          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          {/* 1. BRAND & PROPRIETORS */}
+          <Grid size={{ xs: 12, sm: 6, md: 3.2 }}>
             <Typography
               sx={{
                 fontSize: "0.95rem",
                 fontWeight: 800,
-                letterSpacing: "0.2px",
-                lineHeight: 1.3,
-                mb: 0.5,
+                letterSpacing: "0.3px",
+                color: "#FFFFFF",
+                lineHeight: 1.15,
               }}
             >
-              Hucharaddi{" "}
-              <Box component="span" sx={{ color: "#D4E8C8" }}>
-                Bhagya S
+              Bhagyamma{" "}
+              <Box component="span" sx={{ color: "#E6CF8E" }}>
+                Hub
               </Box>
             </Typography>
 
             <Typography
               sx={{
-                fontSize: "0.71rem",
-                lineHeight: 1.45,
-                color: "rgba(255,255,255,0.78)",
-                maxWidth: 260,
+                mt: 0.3,
+                fontSize: "0.68rem",
+                fontWeight: 600,
+                color: "#E6CF8E",
+                lineHeight: 1.3,
               }}
             >
-              Your trusted destination for quality products and smart business
-              opportunities.
+              Prop: Hucharaddi &nbsp;•&nbsp; Prop: Bhagya S
+            </Typography>
+
+            <Typography
+              sx={{
+                mt: 0.45,
+                fontSize: "0.68rem",
+                lineHeight: 1.4,
+                color: "rgba(255, 255, 255, 0.74)",
+              }}
+            >
+              Authentic Ayurvedic, herbal &amp; wellness essentials backed by
+              transparent direct-selling opportunities.
             </Typography>
           </Grid>
 
-          {/* QUICK LINKS */}
-          <Grid size={{ xs: 5, sm: 3, md: 1.75 }}>
-            <Typography sx={headingStyles}>Quick Links</Typography>
+          {/* 2. QUICK LINKS */}
+          <Grid size={{ xs: 4.5, sm: 6, md: 1.6 }}>
+            <Typography sx={headingStyle}>Quick Links</Typography>
 
             <Box
               sx={{
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "flex-start",
-                gap: 0.15,
               }}
             >
               {quickLinks.map((item) => (
@@ -185,7 +149,7 @@ const Footer = () => {
                   key={item.path}
                   component={RouterLink}
                   to={item.path}
-                  sx={linkStyles}
+                  sx={linkStyle}
                 >
                   {item.label}
                 </Link>
@@ -193,76 +157,69 @@ const Footer = () => {
             </Box>
           </Grid>
 
-          {/* COLLAPSIBLE / 2-COLUMN POLICIES */}
-          <Grid size={{ xs: 7, sm: 3, md: 3.75 }}>
+          {/* 3. POLICIES */}
+          <Grid size={{ xs: 7.5, sm: 6, md: 3.8 }}>
             <Box
+              onClick={() => setPoliciesOpen((prev) => !prev)}
               sx={{
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                gap: 0.5,
-                mb: 0.6,
+                cursor: { xs: "pointer", md: "default" },
+                mb: 0.45,
               }}
             >
-              <Typography sx={{ ...headingStyles, mb: 0 }}>
-                Policies
-              </Typography>
+              <Typography sx={{ ...headingStyle, mb: 0 }}>Policies</Typography>
 
               <Box
-                component="button"
-                type="button"
-                aria-controls="footer-policy-links"
-                aria-label={
-                  policiesOpen ? "Collapse policies" : "Expand policies"
-                }
-                aria-expanded={policiesOpen}
-                onClick={() => setPoliciesOpen((open) => !open)}
                 sx={{
                   display: { xs: "flex", md: "none" },
-                  alignItems: "center",
-                  justifyContent: "center",
-                  minWidth: 22,
-                  minHeight: 22,
-                  p: 0,
-                  border: 0,
-                  borderRadius: 1,
-                  color: "#D4E8C8",
-                  background: "transparent",
-                  cursor: "pointer",
-                  "&:hover": {
-                    backgroundColor: "rgba(255,255,255,0.1)",
-                  },
+                  color: "#E6CF8E",
                 }}
               >
                 {policiesOpen ? (
-                  <KeyboardArrowUp fontSize="small" />
+                  <KeyboardArrowUp sx={{ fontSize: 16 }} />
                 ) : (
-                  <KeyboardArrowDown fontSize="small" />
+                  <KeyboardArrowDown sx={{ fontSize: 16 }} />
                 )}
               </Box>
             </Box>
 
             <Box
-              id="footer-policy-links"
               sx={{
-                display: {
-                  xs: policiesOpen ? "grid" : "none",
-                  md: "grid",
-                },
+                display: "grid",
                 gridTemplateColumns: {
                   xs: "1fr",
                   md: "repeat(2, minmax(0, 1fr))",
                 },
-                columnGap: 1.5,
-                rowGap: 0.15,
+                columnGap: 1.25,
               }}
             >
+              {(policiesOpen ? policyLinks : policyLinks.slice(0, 4)).map(
+                (item) => (
+                  <Link
+                    key={item.path}
+                    component={RouterLink}
+                    to={item.path}
+                    sx={{
+                      ...linkStyle,
+                      display: { xs: "block", md: "none" },
+                    }}
+                  >
+                    {item.label}
+                  </Link>
+                )
+              )}
+
               {policyLinks.map((item) => (
                 <Link
-                  key={item.path}
+                  key={`desktop-${item.path}`}
                   component={RouterLink}
                   to={item.path}
-                  sx={linkStyles}
+                  sx={{
+                    ...linkStyle,
+                    display: { xs: "none", md: "block" },
+                  }}
                 >
                   {item.label}
                 </Link>
@@ -270,116 +227,156 @@ const Footer = () => {
             </Box>
           </Grid>
 
-          {/* CONTACT DETAILS */}
-          <Grid size={{ xs: 12, sm: 12, md: 3.5 }}>
-            <Typography sx={headingStyles}>Contact Us</Typography>
+          {/* 4. CONTACT US */}
+          <Grid size={{ xs: 12, sm: 6, md: 3.4 }}>
+            <Typography sx={headingStyle}>Contact Us</Typography>
 
-            <Box
-              sx={{
-                display: "flex",
-                flexWrap: "wrap",
-                columnGap: 1.5,
-                rowGap: 0.4,
-                mb: 0.5,
-              }}
-            >
-              <Box sx={{ display: "flex", alignItems: "center", gap: 0.6 }}>
-                <Email sx={iconStyle} />
-                <Typography sx={contactText}>
-                  bhagyammahub@gmail.com
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 0.45 }}>
+              <Box
+                sx={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  columnGap: 1.35,
+                  rowGap: 0.35,
+                }}
+              >
+                <Box sx={{ display: "flex", alignItems: "center", gap: 0.55 }}>
+                  <EmailOutlined sx={{ fontSize: 13, color: "#E6CF8E" }} />
+                  <Typography
+                    sx={{
+                      fontSize: "0.68rem",
+                      color: "rgba(255, 255, 255, 0.85)",
+                      overflowWrap: "anywhere",
+                    }}
+                  >
+                    bhagyammahub@gmail.com
+                  </Typography>
+                </Box>
+
+                <Box sx={{ display: "flex", alignItems: "center", gap: 0.55 }}>
+                  <PhoneOutlined sx={{ fontSize: 13, color: "#E6CF8E" }} />
+                  <Typography
+                    sx={{
+                      fontSize: "0.68rem",
+                      color: "rgba(255, 255, 255, 0.85)",
+                    }}
+                  >
+                    +91 90191 74672
+                  </Typography>
+                </Box>
+
+                <Link
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 0.55,
+                    textDecoration: "none",
+                    color: "#9AE6B4",
+                    "&:hover": { color: "#E6CF8E" },
+                  }}
+                >
+                  <WhatsApp sx={{ fontSize: 13 }} />
+                  <Typography sx={{ fontSize: "0.68rem", fontWeight: 600 }}>
+                    +91 79751 17387
+                  </Typography>
+                </Link>
+              </Box>
+
+              <Box sx={{ display: "flex", alignItems: "flex-start", gap: 0.55 }}>
+                <LocationOnOutlined
+                  sx={{
+                    fontSize: 14,
+                    color: "#E6CF8E",
+                    mt: "1px",
+                    flexShrink: 0,
+                  }}
+                />
+                <Typography
+                  sx={{
+                    fontSize: "0.67rem",
+                    lineHeight: 1.38,
+                    color: "rgba(255, 255, 255, 0.8)",
+                  }}
+                >
+                  Ward No. 22, Near Veeranjaneya Temple, Gadag Betageri, Gadag
+                  Dist., Karnataka - 582101, India.
                 </Typography>
               </Box>
-
-              <Box sx={{ display: "flex", alignItems: "center", gap: 0.6 }}>
-                <Phone sx={iconStyle} />
-                <Typography sx={contactText}>+91 90191 74672</Typography>
-              </Box>
-            </Box>
-
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "flex-start",
-                gap: 0.6,
-                minWidth: 0,
-              }}
-            >
-              <LocationOn sx={iconStyle} />
-
-              <Typography sx={contactText}>
-                Ward No. 22, Near Veeranjaneya Temple, Gadag Betageri, Gadag
-                Dist., Karnataka - 582101, India.
-              </Typography>
             </Box>
           </Grid>
         </Grid>
 
         <Divider
           sx={{
-            my: 1.25,
-            borderColor: "rgba(255,255,255,0.16)",
+            my: { xs: 1, sm: 1.15 },
+            borderColor: "rgba(255, 255, 255, 0.14)",
           }}
         />
 
-        {/* COMPACT BOTTOM BAR: COPYRIGHT + SOCIALS */}
+        {/* COMPACT BOTTOM BAR */}
         <Box
           sx={{
             display: "flex",
             flexDirection: { xs: "column", sm: "row" },
             alignItems: "center",
             justifyContent: "space-between",
-            gap: 0.75,
+            gap: 0.5,
           }}
         >
           <Typography
             sx={{
-              fontSize: "0.68rem",
-              lineHeight: 1.4,
-              color: "rgba(255,255,255,0.75)",
+              fontSize: "0.65rem",
+              color: "rgba(255, 255, 255, 0.68)",
               textAlign: { xs: "center", sm: "left" },
             }}
           >
-            © {new Date().getFullYear()} Hucharaddi. All Rights Reserved.
+            © {new Date().getFullYear()} Bhagyamma Hub. All Rights Reserved.
           </Typography>
 
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
             <Link
-              href="#"
-              color="inherit"
+              href="https://www.facebook.com/profile.php?id=61595564934229"
+              target="_blank"
+              rel="noopener noreferrer"
               aria-label="Facebook"
               sx={{
                 display: "flex",
-                color: "rgba(255,255,255,0.8)",
-                "&:hover": { color: "#D4E8C8" },
+                color: "rgba(255, 255, 255, 0.78)",
+                "&:hover": { color: "#E6CF8E" },
               }}
             >
-              <Facebook sx={{ fontSize: 16 }} />
+              <Facebook sx={{ fontSize: 15 }} />
             </Link>
 
             <Link
-              href="#"
-              color="inherit"
+              href="https://www.instagram.com/bhagyammahub/"
+              target="_blank"
+              rel="noopener noreferrer"
               aria-label="Instagram"
               sx={{
                 display: "flex",
-                color: "rgba(255,255,255,0.8)",
-                "&:hover": { color: "#D4E8C8" },
+                color: "rgba(255, 255, 255, 0.78)",
+                "&:hover": { color: "#E6CF8E" },
               }}
             >
-              <Instagram sx={{ fontSize: 16 }} />
+              <Instagram sx={{ fontSize: 15 }} />
             </Link>
 
             <Link
-              href="#"
-              color="inherit"
-              aria-label="YouTube"
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="WhatsApp"
               sx={{
                 display: "flex",
-                color: "rgba(255,255,255,0.8)",
-                "&:hover": { color: "#D4E8C8" },
+                color: "rgba(255, 255, 255, 0.78)",
+                "&:hover": { color: "#25D366" },
               }}
             >
-              <YouTube sx={{ fontSize: 16 }} />
+              <WhatsApp sx={{ fontSize: 15 }} />
             </Link>
           </Box>
         </Box>

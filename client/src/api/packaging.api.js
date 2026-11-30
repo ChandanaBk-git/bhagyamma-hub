@@ -29,19 +29,25 @@ ADMIN TOKEN
 */
 
 const getAdminToken = () => {
-    return localStorage.getItem("token");
+    return (
+        localStorage.getItem("token") ||
+        sessionStorage.getItem("token")
+    );
 };
 
 /*
 =====================================================
 PACKAGING TOKEN
+(Checks packagingToken AND common login token)
 =====================================================
 */
 
 const getPackagingToken = () => {
     return (
         localStorage.getItem("packagingToken") ||
-        sessionStorage.getItem("packagingToken")
+        sessionStorage.getItem("packagingToken") ||
+        localStorage.getItem("token") ||
+        sessionStorage.getItem("token")
     );
 };
 
@@ -54,7 +60,6 @@ GET VALID PACKAGING TOKEN
 const getValidPackagingToken = (
     token = null
 ) => {
-
     const storedToken =
         getPackagingToken();
 
@@ -70,7 +75,6 @@ ADMIN — CREATE PACKAGING STAFF
 export const createPackagingStaff = async (
     data
 ) => {
-
     const token =
         getAdminToken();
 
@@ -96,7 +100,6 @@ ADMIN — GET PACKAGING STAFF
 */
 
 export const getPackagingStaff = async () => {
-
     const token =
         getAdminToken();
 
@@ -120,7 +123,6 @@ PACKAGING — LOGIN
 export const packagingLogin = async (
     data
 ) => {
-
     return axios.post(
         `${API_URL}/packaging/login`,
         data,
@@ -141,7 +143,6 @@ PACKAGING — DASHBOARD
 
 export const getPackagingDashboard =
     async (token = null) => {
-
         const packagingToken =
             getValidPackagingToken(token);
 
@@ -170,7 +171,6 @@ PACKAGING — ASSIGNED ORDERS
 
 export const getPackagingOrders =
     async (token = null) => {
-
         const packagingToken =
             getValidPackagingToken(token);
 
@@ -202,7 +202,6 @@ export const getPackagingOrder =
         orderId,
         token = null
     ) => {
-
         const packagingToken =
             getValidPackagingToken(token);
 
@@ -235,7 +234,6 @@ export const updatePackagingStatus =
         status,
         token = null
     ) => {
-
         const packagingToken =
             getValidPackagingToken(token);
 
@@ -273,7 +271,6 @@ export const assignPackagingOrder =
         orderId,
         staffId
     ) => {
-
         const token =
             getAdminToken();
 
@@ -305,7 +302,6 @@ export const updatePackagingStaff =
         staffId,
         data
     ) => {
-
         const token =
             getAdminToken();
 
@@ -324,12 +320,12 @@ export const updatePackagingStaff =
         );
     };
 
-
 /*
 =====================================================
 PACKAGING — DOWNLOAD ORDER BILL PDF
 =====================================================
 */
+
 export const downloadPackagingOrderBill = async (
     orderId,
     token = null

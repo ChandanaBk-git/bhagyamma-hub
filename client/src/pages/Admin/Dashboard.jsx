@@ -1,22 +1,24 @@
 import { useEffect, useState } from "react";
 
 import {
-  Box,
-  CircularProgress,
   Alert,
-  Typography,
-  Paper,
+  Box,
+  Button,
+  CircularProgress,
   Grid,
+  Paper,
+  Stack,
+  Typography,
 } from "@mui/material";
+
+import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 
 import { getDashboard } from "../../services/admin.service";
 import { getAdminOrders } from "../../services/order.service";
 
 import DashboardCards from "../../components/dashboard/DashboardCards";
 
-
 const Dashboard = () => {
-
   const [dashboard, setDashboard] = useState({
     totalMembers: 0,
     totalProducts: 0,
@@ -35,450 +37,290 @@ const Dashboard = () => {
     pendingOrders: 0,
   });
 
-  const [loading, setLoading] =
-    useState(true);
-
-  const [error, setError] =
-    useState("");
-
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState("");
 
   /* ==========================================================
      FETCH DASHBOARD + ORDERS
   ========================================================== */
 
   useEffect(() => {
-    fetchDashboardData();
+    fetchDashboardData(true);
   }, []);
 
-
-  const fetchDashboardData = async () => {
-
+  const fetchDashboardData = async (showInitialLoader = false) => {
     try {
-
-      setLoading(true);
+      if (showInitialLoader) {
+        setLoading(true);
+      } else {
+        setRefreshing(true);
+      }
       setError("");
-
 
       /* ======================================================
          DASHBOARD DATA
       ====================================================== */
 
-      const dashboardResponse =
-        await getDashboard();
-
-      console.log(
-        "ADMIN DASHBOARD:",
-        dashboardResponse
-      );
-
-
-      const dashboardData =
-        dashboardResponse?.data || {};
-
+      const dashboardResponse = await getDashboard();
+      const dashboardData = dashboardResponse?.data || {};
 
       setDashboard({
-
-        totalMembers:
-          dashboardData?.totalMembers || 0,
-
-        totalProducts:
-          dashboardData?.totalProducts || 0,
-
-        totalLayers:
-          dashboardData?.totalLayers || 0,
-
+        totalMembers: dashboardData?.totalMembers || 0,
+        totalProducts: dashboardData?.totalProducts || 0,
+        totalLayers: dashboardData?.totalLayers || 0,
       });
-
 
       /* ======================================================
          ADMIN ORDERS
       ====================================================== */
 
-      const ordersResponse =
-        await getAdminOrders();
-
-
-      console.log(
-        "ADMIN ORDERS FOR DASHBOARD:",
-        ordersResponse
-      );
-
-
-      /* ======================================================
-         NORMALIZE ORDER RESPONSE
-      ====================================================== */
+      const ordersResponse = await getAdminOrders();
 
       let orders = [];
 
-
-      if (
-        Array.isArray(
-          ordersResponse
-        )
-      ) {
-
-        orders =
-          ordersResponse;
-
-      } else if (
-        Array.isArray(
-          ordersResponse?.orders
-        )
-      ) {
-
-        orders =
-          ordersResponse.orders;
-
-      } else if (
-        Array.isArray(
-          ordersResponse?.data
-        )
-      ) {
-
-        orders =
-          ordersResponse.data;
-
-      } else if (
-        Array.isArray(
-          ordersResponse?.data?.orders
-        )
-      ) {
-
-        orders =
-          ordersResponse.data.orders;
-
+      if (Array.isArray(ordersResponse)) {
+        orders = ordersResponse;
+      } else if (Array.isArray(ordersResponse?.orders)) {
+        orders = ordersResponse.orders;
+      } else if (Array.isArray(ordersResponse?.data)) {
+        orders = ordersResponse.data;
+      } else if (Array.isArray(ordersResponse?.data?.orders)) {
+        orders = ordersResponse.data.orders;
       }
-
-
-      console.log(
-        "DASHBOARD ORDERS:",
-        orders
-      );
-
-      console.log(
-        "TOTAL DASHBOARD ORDERS:",
-        orders.length
-      );
-
 
       /* ======================================================
          CALCULATE ORDER STATISTICS
       ====================================================== */
 
-      const totalOrders =
-        orders.length;
-
-
-      const placedOrders =
+      const countByStatus = (status) =>
         orders.filter(
-          (order) =>
-            String(
-              order?.status || ""
-            ).toUpperCase() ===
-            "PLACED"
+          (order) => String(order?.status || "").toUpperCase() === status
         ).length;
 
+      const totalOrders = orders.length;
+      const placedOrders = countByStatus("PLACED");
+      const confirmedOrders = countByStatus("CONFIRMED");
+      const packedOrders = countByStatus("PACKED");
+      const shippedOrders = countByStatus("SHIPPED");
+      const deliveredOrders = countByStatus("DELIVERED");
+      const cancelledOrders = countByStatus("CANCELLED");
 
-      const confirmedOrders =
-        orders.filter(
-          (order) =>
-            String(
-              order?.status || ""
-            ).toUpperCase() ===
-            "CONFIRMED"
-        ).length;
+      const paidOrders = orders.filter(
+        (order) => String(order?.paymentStatus || "").toUpperCase() === "PAID"
+      ).length;
 
-
-      const packedOrders =
-        orders.filter(
-          (order) =>
-            String(
-              order?.status || ""
-            ).toUpperCase() ===
-            "PACKED"
-        ).length;
-
-
-      const shippedOrders =
-        orders.filter(
-          (order) =>
-            String(
-              order?.status || ""
-            ).toUpperCase() ===
-            "SHIPPED"
-        ).length;
-
-
-      const deliveredOrders =
-        orders.filter(
-          (order) =>
-            String(
-              order?.status || ""
-            ).toUpperCase() ===
-            "DELIVERED"
-        ).length;
-
-
-      const cancelledOrders =
-        orders.filter(
-          (order) =>
-            String(
-              order?.status || ""
-            ).toUpperCase() ===
-            "CANCELLED"
-        ).length;
-
-
-      const paidOrders =
-        orders.filter(
-          (order) =>
-            String(
-              order?.paymentStatus || ""
-            ).toUpperCase() ===
-            "PAID"
-        ).length;
-
-
-      const pendingOrders =
-        orders.filter(
-          (order) =>
-            String(
-              order?.paymentStatus || ""
-            ).toUpperCase() ===
-            "PENDING"
-        ).length;
-
-
-      /* ======================================================
-         SAVE ORDER STATISTICS
-      ====================================================== */
+      const pendingOrders = orders.filter(
+        (order) =>
+          String(order?.paymentStatus || "").toUpperCase() === "PENDING"
+      ).length;
 
       setOrderStats({
-
         totalOrders,
-
         placedOrders,
-
         confirmedOrders,
-
         packedOrders,
-
         shippedOrders,
-
         deliveredOrders,
-
         cancelledOrders,
-
         paidOrders,
-
         pendingOrders,
-
       });
-
-
     } catch (err) {
-
-      console.error(
-        "ADMIN DASHBOARD ERROR:",
-        err
-      );
-
+      console.error("ADMIN DASHBOARD ERROR:", err);
 
       setError(
         err?.response?.data?.message ||
-        err?.message ||
-        "Failed to load dashboard."
+          err?.message ||
+          "Failed to load dashboard."
       );
-
-
     } finally {
-
       setLoading(false);
-
+      setRefreshing(false);
     }
-
   };
-
 
   /* ==========================================================
      LOADING
   ========================================================== */
 
   if (loading) {
-
     return (
-
       <Box
         sx={{
           width: "100%",
-
-          minHeight: {
-            xs: "180px",
-            sm: "250px",
-            md: "350px",
-          },
-
+          minHeight: { xs: "220px", sm: "280px", md: "360px" },
           display: "flex",
-
           alignItems: "center",
-
           justifyContent: "center",
         }}
       >
-
-        <CircularProgress
-          size={28}
-        />
-
+        <CircularProgress color="success" size={28} />
       </Box>
-
     );
-
   }
 
-
   /* ==========================================================
-     ORDER STATUS BOXES
+     SUMMARY & ORDER STATUS ITEMS
   ========================================================== */
 
-  const orderStatusItems = [
-
+  const summaryItems = [
     {
-      title: "Placed",
-      value:
-        orderStats.placedOrders,
+      title: "Total Orders",
+      value: orderStats.totalOrders,
+      color: "#292929",
     },
-
     {
-      title: "Confirmed",
-      value:
-        orderStats.confirmedOrders,
+      title: "Paid Orders",
+      value: orderStats.paidOrders,
+      color: "#2E7D32",
     },
-
     {
-      title: "Packed",
-      value:
-        orderStats.packedOrders,
+      title: "Pending Orders",
+      value: orderStats.pendingOrders,
+      color: "#ED6C02",
     },
-
-    {
-      title: "Shipped",
-      value:
-        orderStats.shippedOrders,
-    },
-
     {
       title: "Delivered",
-      value:
-        orderStats.deliveredOrders,
+      value: orderStats.deliveredOrders,
+      color: "#2E7D32",
     },
-
-    {
-      title: "Cancelled",
-      value:
-        orderStats.cancelledOrders,
-    },
-
   ];
 
+  const orderStatusItems = [
+    { title: "Placed", value: orderStats.placedOrders },
+    { title: "Confirmed", value: orderStats.confirmedOrders },
+    { title: "Packed", value: orderStats.packedOrders },
+    { title: "Shipped", value: orderStats.shippedOrders },
+    { title: "Delivered", value: orderStats.deliveredOrders },
+    { title: "Cancelled", value: orderStats.cancelledOrders },
+  ];
 
   /* ==========================================================
      MAIN DASHBOARD
   ========================================================== */
 
   return (
-
     <Box
       sx={{
         width: "100%",
-
-        maxWidth: "100%",
-
+        maxWidth: { xs: "100%", xl: "1360px" },
         minWidth: 0,
-
-        margin: 0,
-
-        padding: {
-          xs: "10px 8px 20px",
-          sm: "14px 14px 24px",
-          md: "20px 0 30px",
-        },
-
+        mx: "auto",
         boxSizing: "border-box",
-
         overflowX: "hidden",
+        px: {
+          xs: 1.25,
+          sm: 2,
+          md: 2.5,
+          lg: 1,
+        },
+        pt: {
+          xs: 1,
+          sm: 1.5,
+          md: 2,
+        },
+        pb: {
+          xs: 3,
+          sm: 4,
+          md: 5,
+        },
       }}
     >
-
-
       {/* ======================================================
-          TITLE
+          HEADER
       ====================================================== */}
 
-      <Typography
-        component="h1"
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        justifyContent="space-between"
+        alignItems={{ xs: "flex-start", sm: "center" }}
+        spacing={{ xs: 1, sm: 2 }}
         sx={{
-          margin: 0,
-
-          marginBottom: {
-            xs: "12px",
-            sm: "16px",
-            md: "20px",
-          },
-
-          fontSize: {
-            xs: "21px",
-            sm: "24px",
-            md: "30px",
-          },
-
-          lineHeight: {
-            xs: "26px",
-            sm: "30px",
-            md: "36px",
-          },
-
-          fontWeight: 700,
-
-          color: "#292929",
+          mb: { xs: 1.5, sm: 2, md: 2.5 },
         }}
       >
-        Admin Dashboard
-      </Typography>
+        <Box sx={{ minWidth: 0 }}>
+          <Typography
+            component="h1"
+            sx={{
+              m: 0,
+              fontSize: {
+                xs: "20px",
+                sm: "24px",
+                md: "28px",
+                lg: "30px",
+              },
+              lineHeight: {
+                xs: "26px",
+                sm: "30px",
+                md: "34px",
+                lg: "38px",
+              },
+              fontWeight: 700,
+              color: "#292929",
+            }}
+          >
+            Admin Dashboard
+          </Typography>
 
+          <Typography
+            sx={{
+              mt: 0.25,
+              fontSize: { xs: "11.5px", sm: "13px", md: "14px" },
+              color: "#666666",
+            }}
+          >
+            Overview of members, products, network layers, and orders.
+          </Typography>
+        </Box>
+
+        <Button
+          size="small"
+          variant="outlined"
+          color="success"
+          startIcon={
+            refreshing ? (
+              <CircularProgress size={15} color="inherit" />
+            ) : (
+              <RefreshRoundedIcon fontSize="small" />
+            )
+          }
+          disabled={refreshing}
+          onClick={() => fetchDashboardData(false)}
+          sx={{
+            width: { xs: "100%", sm: "auto" },
+            minHeight: { xs: "36px", sm: "38px" },
+            px: 2,
+            borderRadius: "8px",
+            textTransform: "none",
+            fontWeight: 600,
+            fontSize: { xs: "12.5px", sm: "13.5px" },
+            flexShrink: 0,
+          }}
+        >
+          {refreshing ? "Refreshing..." : "Refresh"}
+        </Button>
+      </Stack>
 
       {/* ======================================================
           ERROR
       ====================================================== */}
 
       {error && (
-
         <Alert
           severity="error"
-
-          onClose={() =>
-            setError("")
-          }
-
+          onClose={() => setError("")}
           sx={{
             width: "100%",
-
-            marginBottom: "14px",
-
+            mb: { xs: 1.5, sm: 2 },
             borderRadius: "10px",
-
-            fontSize: {
-              xs: "12px",
-              sm: "13px",
-              md: "14px",
-            },
+            fontSize: { xs: "12px", sm: "13px", md: "14px" },
           }}
         >
           {error}
         </Alert>
-
       )}
-
 
       {/* ======================================================
           DASHBOARD CARDS
@@ -487,19 +329,12 @@ const Dashboard = () => {
       <Box
         sx={{
           width: "100%",
-
           maxWidth: "100%",
-
           minWidth: 0,
-
-          margin: 0,
-
-          padding: 0,
-
+          m: 0,
+          p: 0,
           boxSizing: "border-box",
-
           overflowX: "hidden",
-
           "& > *": {
             width: "100%",
             maxWidth: "100%",
@@ -507,13 +342,8 @@ const Dashboard = () => {
           },
         }}
       >
-
-        <DashboardCards
-          data={dashboard}
-        />
-
+        <DashboardCards data={dashboard} />
       </Box>
-
 
       {/* ======================================================
           ORDER DETAILS
@@ -523,489 +353,144 @@ const Dashboard = () => {
         elevation={0}
         sx={{
           width: "100%",
-
           maxWidth: "100%",
-
           minWidth: 0,
-
-          marginTop: {
-            xs: "14px",
-            sm: "18px",
-            md: "22px",
-          },
-
-          padding: {
-            xs: "14px",
-            sm: "18px",
-            md: "22px",
-          },
-
+          mt: { xs: 1.75, sm: 2.25, md: 2.75 },
+          p: { xs: 1.5, sm: 2.25, md: 2.75 },
           boxSizing: "border-box",
-
-          backgroundColor:
-            "#FFFFFF",
-
-          border:
-            "1px solid #E1E1E1",
-
-          borderRadius: {
-            xs: "12px",
-            sm: "15px",
-            md: "18px",
-          },
-
+          backgroundColor: "#FFFFFF",
+          border: "1px solid #E1E1E1",
+          borderRadius: { xs: "12px", sm: "14px", md: "16px" },
           overflow: "hidden",
-
-          boxShadow:
-            "0 2px 8px rgba(0,0,0,0.04)",
+          boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
         }}
       >
-
-
-        {/* ====================================================
-            TITLE
-        ==================================================== */}
-
+        {/* SECTION TITLE */}
         <Typography
           sx={{
-            margin: 0,
-
-            marginBottom: {
-              xs: "12px",
-              sm: "15px",
-              md: "18px",
-            },
-
-            fontSize: {
-              xs: "17px",
-              sm: "19px",
-              md: "21px",
-            },
-
+            m: 0,
+            mb: { xs: 1.5, sm: 1.75, md: 2.25 },
+            fontSize: { xs: "16px", sm: "18px", md: "20px" },
             fontWeight: 700,
-
             color: "#292929",
           }}
         >
           Order Details
         </Typography>
 
-
-        {/* ====================================================
-            SUMMARY BOXES
-        ==================================================== */}
-
-        <Grid
-          container
-          spacing={{
-            xs: 1,
-            sm: 1.5,
-            md: 2,
-          }}
-        >
-
-
-          {/* TOTAL ORDERS */}
-
-          <Grid
-            item
-            xs={6}
-            sm={6}
-            md={3}
-          >
-
-            <Box
-              sx={{
-                padding: {
-                  xs: "10px",
-                  sm: "12px",
-                },
-
-                border:
-                  "1px solid #E2E2E2",
-
-                borderRadius:
-                  "10px",
-
-                backgroundColor:
-                  "#FAFAFA",
-              }}
+        {/* SUMMARY BOXES: 2x2 ON MOBILE/SMALL TABLET, 4-COL ON MD+ */}
+        <Grid container spacing={{ xs: 1, sm: 1.5, md: 2 }}>
+          {summaryItems.map((item) => (
+            <Grid
+              key={item.title}
+              size={{ xs: 6, sm: 6, md: 3 }}
+              sx={{ display: "flex" }}
             >
-
-              <Typography
+              <Box
                 sx={{
-                  fontSize: {
-                    xs: "10px",
-                    sm: "11px",
-                  },
-
-                  color:
-                    "#777777",
-
-                  marginBottom:
-                    "4px",
+                  width: "100%",
+                  p: { xs: "10px 12px", sm: "14px 16px", md: "16px 18px" },
+                  border: "1px solid #E2E2E2",
+                  borderRadius: { xs: "10px", sm: "12px" },
+                  backgroundColor: "#FAFAFA",
+                  boxSizing: "border-box",
                 }}
               >
-                Total Orders
-              </Typography>
+                <Typography
+                  sx={{
+                    fontSize: { xs: "11px", sm: "12px", md: "13px" },
+                    color: "#777777",
+                    mb: "4px",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                  }}
+                >
+                  {item.title}
+                </Typography>
 
-              <Typography
-                sx={{
-                  fontSize: {
-                    xs: "19px",
-                    sm: "21px",
-                  },
-
-                  fontWeight: 700,
-
-                  color:
-                    "#292929",
-                }}
-              >
-                {
-                  orderStats.totalOrders
-                }
-              </Typography>
-
-            </Box>
-
-          </Grid>
-
-
-          {/* PAID */}
-
-          <Grid
-            item
-            xs={6}
-            sm={6}
-            md={3}
-          >
-
-            <Box
-              sx={{
-                padding: {
-                  xs: "10px",
-                  sm: "12px",
-                },
-
-                border:
-                  "1px solid #E2E2E2",
-
-                borderRadius:
-                  "10px",
-
-                backgroundColor:
-                  "#FAFAFA",
-              }}
-            >
-
-              <Typography
-                sx={{
-                  fontSize: {
-                    xs: "10px",
-                    sm: "11px",
-                  },
-
-                  color:
-                    "#777777",
-
-                  marginBottom:
-                    "4px",
-                }}
-              >
-                Paid Orders
-              </Typography>
-
-              <Typography
-                sx={{
-                  fontSize: {
-                    xs: "19px",
-                    sm: "21px",
-                  },
-
-                  fontWeight: 700,
-
-                  color:
-                    "#2E7D32",
-                }}
-              >
-                {
-                  orderStats.paidOrders
-                }
-              </Typography>
-
-            </Box>
-
-          </Grid>
-
-
-          {/* PENDING */}
-
-          <Grid
-            item
-            xs={6}
-            sm={6}
-            md={3}
-          >
-
-            <Box
-              sx={{
-                padding: {
-                  xs: "10px",
-                  sm: "12px",
-                },
-
-                border:
-                  "1px solid #E2E2E2",
-
-                borderRadius:
-                  "10px",
-
-                backgroundColor:
-                  "#FAFAFA",
-              }}
-            >
-
-              <Typography
-                sx={{
-                  fontSize: {
-                    xs: "10px",
-                    sm: "11px",
-                  },
-
-                  color:
-                    "#777777",
-
-                  marginBottom:
-                    "4px",
-                }}
-              >
-                Pending Orders
-              </Typography>
-
-              <Typography
-                sx={{
-                  fontSize: {
-                    xs: "19px",
-                    sm: "21px",
-                  },
-
-                  fontWeight: 700,
-
-                  color:
-                    "#ED6C02",
-                }}
-              >
-                {
-                  orderStats.pendingOrders
-                }
-              </Typography>
-
-            </Box>
-
-          </Grid>
-
-
-          {/* DELIVERED */}
-
-          <Grid
-            item
-            xs={6}
-            sm={6}
-            md={3}
-          >
-
-            <Box
-              sx={{
-                padding: {
-                  xs: "10px",
-                  sm: "12px",
-                },
-
-                border:
-                  "1px solid #E2E2E2",
-
-                borderRadius:
-                  "10px",
-
-                backgroundColor:
-                  "#FAFAFA",
-              }}
-            >
-
-              <Typography
-                sx={{
-                  fontSize: {
-                    xs: "10px",
-                    sm: "11px",
-                  },
-
-                  color:
-                    "#777777",
-
-                  marginBottom:
-                    "4px",
-                }}
-              >
-                Delivered
-              </Typography>
-
-              <Typography
-                sx={{
-                  fontSize: {
-                    xs: "19px",
-                    sm: "21px",
-                  },
-
-                  fontWeight: 700,
-
-                  color:
-                    "#2E7D32",
-                }}
-              >
-                {
-                  orderStats.deliveredOrders
-                }
-              </Typography>
-
-            </Box>
-
-          </Grid>
-
+                <Typography
+                  sx={{
+                    fontSize: { xs: "19px", sm: "22px", md: "25px" },
+                    lineHeight: 1.2,
+                    fontWeight: 700,
+                    color: item.color,
+                  }}
+                >
+                  {item.value}
+                </Typography>
+              </Box>
+            </Grid>
+          ))}
         </Grid>
 
-
-        {/* ====================================================
-            ORDER STATUS
-        ==================================================== */}
-
+        {/* ORDER STATUS BREAKDOWN */}
         <Typography
           sx={{
-            marginTop: "16px",
-
-            marginBottom: "9px",
-
-            fontSize: {
-              xs: "14px",
-              sm: "15px",
-            },
-
+            mt: { xs: 2, sm: 2.5 },
+            mb: { xs: 1, sm: 1.25 },
+            fontSize: { xs: "14px", sm: "15.5px", md: "16.5px" },
             fontWeight: 700,
-
-            color:
-              "#292929",
+            color: "#292929",
           }}
         >
           Order Status
         </Typography>
 
-
         <Box
           sx={{
             width: "100%",
-
             display: "grid",
-
             gridTemplateColumns: {
-              xs: "repeat(2, 1fr)",
-              sm: "repeat(3, 1fr)",
-              md: "repeat(6, 1fr)",
+              xs: "repeat(2, minmax(0, 1fr))",
+              sm: "repeat(3, minmax(0, 1fr))",
+              md: "repeat(6, minmax(0, 1fr))",
             },
-
-            gap: {
-              xs: "7px",
-              sm: "9px",
-              md: "10px",
-            },
+            gap: { xs: "8px", sm: "10px", md: "12px" },
           }}
         >
-
-          {orderStatusItems.map(
-            (item) => (
-
-              <Box
-                key={item.title}
+          {orderStatusItems.map((item) => (
+            <Box
+              key={item.title}
+              sx={{
+                minWidth: 0,
+                p: { xs: "10px 8px", sm: "12px 10px", md: "14px 12px" },
+                textAlign: "center",
+                border: "1px solid #E2E2E2",
+                borderRadius: { xs: "9px", sm: "10px" },
+                backgroundColor: "#FFFFFF",
+                boxSizing: "border-box",
+              }}
+            >
+              <Typography
                 sx={{
-                  minWidth: 0,
-
-                  padding: {
-                    xs: "9px 6px",
-                    sm: "10px",
-                  },
-
-                  textAlign:
-                    "center",
-
-                  border:
-                    "1px solid #E2E2E2",
-
-                  borderRadius:
-                    "9px",
-
-                  backgroundColor:
-                    "#FFFFFF",
+                  fontSize: { xs: "11px", sm: "12px", md: "12.5px" },
+                  color: "#777777",
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
                 }}
               >
+                {item.title}
+              </Typography>
 
-                <Typography
-                  sx={{
-                    fontSize: {
-                      xs: "10px",
-                      sm: "11px",
-                    },
-
-                    color:
-                      "#777777",
-
-                    whiteSpace:
-                      "nowrap",
-
-                    overflow:
-                      "hidden",
-
-                    textOverflow:
-                      "ellipsis",
-                  }}
-                >
-                  {
-                    item.title
-                  }
-                </Typography>
-
-                <Typography
-                  sx={{
-                    marginTop: "3px",
-
-                    fontSize: {
-                      xs: "16px",
-                      sm: "18px",
-                    },
-
-                    fontWeight: 700,
-
-                    color:
-                      "#292929",
-                  }}
-                >
-                  {
-                    item.value
-                  }
-                </Typography>
-
-              </Box>
-
-            )
-          )}
-
+              <Typography
+                sx={{
+                  mt: "4px",
+                  fontSize: { xs: "17px", sm: "19px", md: "21px" },
+                  lineHeight: 1.2,
+                  fontWeight: 700,
+                  color: "#292929",
+                }}
+              >
+                {item.value}
+              </Typography>
+            </Box>
+          ))}
         </Box>
-
       </Paper>
-
     </Box>
-
   );
-
 };
-
 
 export default Dashboard;

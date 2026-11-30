@@ -18,17 +18,29 @@ import {
 
 import DashboardRoundedIcon from "@mui/icons-material/DashboardRounded";
 import Inventory2RoundedIcon from "@mui/icons-material/Inventory2Rounded";
+import PersonRoundedIcon from "@mui/icons-material/PersonRounded";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import AccountCircleRoundedIcon from "@mui/icons-material/AccountCircleRounded";
 
-import {
-  Outlet,
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import BackButton from "../components/common/BackButton";
 
-const DRAWER_WIDTH = 250;
+const DRAWER_WIDTH = 240;
+
+const getStoredPackagingUser = () => {
+  try {
+    const raw =
+      localStorage.getItem("packagingUser") ||
+      sessionStorage.getItem("packagingUser") ||
+      localStorage.getItem("user") ||
+      sessionStorage.getItem("user");
+
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+};
 
 const PackagingLayout = () => {
   const navigate = useNavigate();
@@ -36,27 +48,23 @@ const PackagingLayout = () => {
 
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [anchorEl, setAnchorEl] = React.useState(null);
-
-  const [user, setUser] = React.useState(() => {
-    try {
-      return JSON.parse(
-        localStorage.getItem("packagingUser") || "{}"
-      );
-    } catch (error) {
-      return {};
-    }
-  });
+  const [user] = React.useState(() => getStoredPackagingUser());
 
   const menuItems = [
     {
       label: "Dashboard",
       path: "/packaging/dashboard",
-      icon: <DashboardRoundedIcon />,
+      icon: <DashboardRoundedIcon sx={{ fontSize: 20 }} />,
     },
     {
       label: "Orders",
       path: "/packaging/orders",
-      icon: <Inventory2RoundedIcon />,
+      icon: <Inventory2RoundedIcon sx={{ fontSize: 20 }} />,
+    },
+    {
+      label: "Profile",
+      path: "/packaging/profile",
+      icon: <PersonRoundedIcon sx={{ fontSize: 20 }} />,
     },
   ];
 
@@ -77,15 +85,25 @@ const PackagingLayout = () => {
     setAnchorEl(null);
   };
 
+  const handleOpenProfile = () => {
+    setAnchorEl(null);
+    navigate("/packaging/profile");
+  };
+
   const handleLogout = () => {
     localStorage.removeItem("packagingToken");
     localStorage.removeItem("packagingUser");
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    sessionStorage.removeItem("packagingToken");
+    sessionStorage.removeItem("packagingUser");
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("user");
 
+    window.dispatchEvent(new Event("auth-logout"));
     setAnchorEl(null);
 
-    navigate("/packaging/login", {
-      replace: true,
-    });
+    navigate("/login", { replace: true });
   };
 
   const isActive = (path) => {
@@ -105,56 +123,56 @@ const PackagingLayout = () => {
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        backgroundColor: "#ffffff",
+        backgroundColor: "#FFFFFF",
       }}
     >
-      {/* =================================================
-          LOGO / BRAND
-      ================================================= */}
-
       <Box
         sx={{
-          height: 72,
+          height: 64,
           display: "flex",
           alignItems: "center",
-          px: 2.5,
-          borderBottom: "1px solid #eeeeee",
+          px: 2,
+          borderBottom: "1px solid #E2E8F0",
         }}
       >
         <Box
           sx={{
-            width: 42,
-            height: 42,
-            borderRadius: 2,
+            width: 36,
+            height: 36,
+            borderRadius: 1.75,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            background:
-              "linear-gradient(135deg, #6a1b9a, #8e24aa)",
-            color: "#ffffff",
+            background: "linear-gradient(135deg, #6A1B9A, #8E24AA)",
+            color: "#FFFFFF",
             fontWeight: 800,
-            fontSize: 18,
+            fontSize: 15,
+            flexShrink: 0,
           }}
         >
           BH
         </Box>
 
-        <Box sx={{ ml: 1.5 }}>
+        <Box sx={{ ml: 1.25, minWidth: 0 }}>
           <Typography
-            variant="subtitle1"
             sx={{
+              fontSize: "14px",
               fontWeight: 800,
-              lineHeight: 1.1,
-              color: "#222222",
+              lineHeight: 1.15,
+              color: "#0F172A",
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
             }}
           >
             Bhagyamma Hub
           </Typography>
 
           <Typography
-            variant="caption"
             sx={{
-              color: "#777777",
+              display: "block",
+              fontSize: "11px",
+              color: "#64748B",
               fontWeight: 600,
             }}
           >
@@ -163,57 +181,46 @@ const PackagingLayout = () => {
         </Box>
       </Box>
 
-      {/* =================================================
-          MENU
-      ================================================= */}
-
-      <Box sx={{ px: 1.5, pt: 2 }}>
+      <Box sx={{ px: 1.25, pt: 1.75 }}>
         <Typography
-          variant="caption"
           sx={{
-            px: 1.5,
-            color: "#999999",
+            px: 1.25,
+            fontSize: "10px",
+            color: "#94A3B8",
             fontWeight: 700,
             textTransform: "uppercase",
-            letterSpacing: 0.8,
+            letterSpacing: 0.7,
           }}
         >
-          Packaging
+          Menu
         </Typography>
 
-        <List sx={{ mt: 1 }}>
+        <List sx={{ mt: 0.75 }} disablePadding>
           {menuItems.map((item) => {
             const active = isActive(item.path);
 
             return (
               <ListItemButton
                 key={item.path}
-                onClick={() =>
-                  handleNavigation(item.path)
-                }
+                onClick={() => handleNavigation(item.path)}
                 sx={{
-                  minHeight: 48,
+                  minHeight: 42,
                   mb: 0.5,
+                  px: 1.25,
                   borderRadius: 2,
-                  color: active
-                    ? "#6a1b9a"
-                    : "#555555",
+                  color: active ? "#6A1B9A" : "#475569",
                   backgroundColor: active
-                    ? "rgba(106, 27, 154, 0.10)"
+                    ? "rgba(106, 27, 154, 0.09)"
                     : "transparent",
-
                   "&:hover": {
-                    backgroundColor:
-                      "rgba(106, 27, 154, 0.07)",
+                    backgroundColor: "rgba(106, 27, 154, 0.06)",
                   },
                 }}
               >
                 <ListItemIcon
                   sx={{
-                    minWidth: 42,
-                    color: active
-                      ? "#6a1b9a"
-                      : "#777777",
+                    minWidth: 34,
+                    color: active ? "#6A1B9A" : "#64748B",
                   }}
                 >
                   {item.icon}
@@ -222,8 +229,8 @@ const PackagingLayout = () => {
                 <ListItemText
                   primary={item.label}
                   primaryTypographyProps={{
-                    fontSize: 14,
-                    fontWeight: active ? 700 : 500,
+                    fontSize: "13px",
+                    fontWeight: active ? 700 : 600,
                   }}
                 />
               </ListItemButton>
@@ -234,44 +241,36 @@ const PackagingLayout = () => {
 
       <Box sx={{ flexGrow: 1 }} />
 
-      <Divider />
-
-      {/* =================================================
-          LOGGED-IN USER
-      ================================================= */}
+      <Divider sx={{ borderColor: "#E2E8F0" }} />
 
       <Box
+        onClick={() => handleNavigation("/packaging/profile")}
         sx={{
-          p: 2,
+          p: 1.5,
           display: "flex",
           alignItems: "center",
+          cursor: "pointer",
+          "&:hover": { bgcolor: "#F8FAFC" },
         }}
       >
         <Avatar
           sx={{
-            width: 38,
-            height: 38,
-            backgroundColor: "#6a1b9a",
-            fontSize: 15,
+            width: 34,
+            height: 34,
+            backgroundColor: "#6A1B9A",
+            fontSize: "13px",
             fontWeight: 700,
           }}
         >
-          {String(user?.name || "P")
-            .charAt(0)
-            .toUpperCase()}
+          {String(user?.name || "P").charAt(0).toUpperCase()}
         </Avatar>
 
-        <Box
-          sx={{
-            ml: 1.2,
-            minWidth: 0,
-          }}
-        >
+        <Box sx={{ ml: 1.1, minWidth: 0 }}>
           <Typography
-            variant="body2"
             sx={{
+              fontSize: "12.5px",
               fontWeight: 700,
-              color: "#222222",
+              color: "#0F172A",
               overflow: "hidden",
               textOverflow: "ellipsis",
               whiteSpace: "nowrap",
@@ -281,9 +280,10 @@ const PackagingLayout = () => {
           </Typography>
 
           <Typography
-            variant="caption"
             sx={{
-              color: "#888888",
+              display: "block",
+              fontSize: "10.5px",
+              color: "#64748B",
             }}
           >
             {user?.loginId || "PACKAGING"}
@@ -298,35 +298,27 @@ const PackagingLayout = () => {
       sx={{
         display: "flex",
         minHeight: "100vh",
-        backgroundColor: "#f7f7f9",
+        width: "100%",
+        maxWidth: "100%",
+        overflowX: "hidden",
+        backgroundColor: "#F8FAFC",
       }}
     >
-      {/* =================================================
-          DESKTOP DRAWER
-      ================================================= */}
-
       <Box
         component="nav"
         sx={{
-          width: {
-            xs: 0,
-            md: DRAWER_WIDTH,
-          },
+          width: { xs: 0, md: DRAWER_WIDTH },
           flexShrink: 0,
         }}
       >
         <Drawer
           variant="permanent"
           sx={{
-            display: {
-              xs: "none",
-              md: "block",
-            },
-
+            display: { xs: "none", md: "block" },
             "& .MuiDrawer-paper": {
               width: DRAWER_WIDTH,
               boxSizing: "border-box",
-              borderRight: "1px solid #eeeeee",
+              borderRight: "1px solid #E2E8F0",
             },
           }}
           open
@@ -335,23 +327,13 @@ const PackagingLayout = () => {
         </Drawer>
       </Box>
 
-      {/* =================================================
-          MOBILE DRAWER
-      ================================================= */}
-
       <Drawer
         variant="temporary"
         open={mobileOpen}
         onClose={handleDrawerToggle}
-        ModalProps={{
-          keepMounted: true,
-        }}
+        ModalProps={{ keepMounted: true }}
         sx={{
-          display: {
-            xs: "block",
-            md: "none",
-          },
-
+          display: { xs: "block", md: "none" },
           "& .MuiDrawer-paper": {
             width: DRAWER_WIDTH,
             boxSizing: "border-box",
@@ -361,98 +343,81 @@ const PackagingLayout = () => {
         {drawerContent}
       </Drawer>
 
-      {/* =================================================
-          MAIN CONTENT
-      ================================================= */}
-
       <Box
         sx={{
           flexGrow: 1,
           minWidth: 0,
+          width: "100%",
           display: "flex",
           flexDirection: "column",
         }}
       >
-        {/* =================================================
-            HEADER
-        ================================================= */}
-
         <AppBar
           position="sticky"
           elevation={0}
           sx={{
-            backgroundColor: "#ffffff",
-            color: "#222222",
-            borderBottom: "1px solid #eeeeee",
+            backgroundColor: "#FFFFFF",
+            color: "#0F172A",
+            borderBottom: "1px solid #E2E8F0",
           }}
         >
           <Toolbar
             sx={{
-              minHeight: "72px !important",
-              px: {
-                xs: 1.5,
-                sm: 3,
-              },
+              minHeight: { xs: "58px !important", sm: "64px !important" },
+              px: { xs: 1.25, sm: 2.5 },
             }}
           >
-            {/* MOBILE MENU */}
-
             <IconButton
               onClick={handleDrawerToggle}
               sx={{
-                display: {
-                  xs: "inline-flex",
-                  md: "none",
-                },
-                mr: 1,
+                display: { xs: "inline-flex", md: "none" },
+                mr: 0.75,
+                p: 0.75,
               }}
             >
-              <MenuRoundedIcon />
+              <MenuRoundedIcon sx={{ fontSize: 22 }} />
             </IconButton>
 
-            {/* PAGE TITLE */}
-
-            <Box sx={{ flexGrow: 1 }}>
+            <Box sx={{ flexGrow: 1, minWidth: 0 }}>
               <Typography
-                variant="h6"
                 sx={{
+                  fontSize: { xs: "15px", sm: "18px" },
                   fontWeight: 800,
-                  color: "#222222",
+                  color: "#0F172A",
+                  lineHeight: 1.15,
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
                 }}
               >
                 Packaging Team
               </Typography>
 
               <Typography
-                variant="caption"
                 sx={{
-                  color: "#888888",
+                  display: "block",
+                  fontSize: { xs: "10.5px", sm: "12px" },
+                  color: "#64748B",
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
                 }}
               >
                 Manage and prepare customer orders
               </Typography>
             </Box>
 
-            {/* USER */}
-
-            <IconButton
-              onClick={handleProfileMenu}
-              sx={{
-                ml: 1,
-              }}
-            >
+            <IconButton onClick={handleProfileMenu} sx={{ ml: 0.5, p: 0.5 }}>
               <Avatar
                 sx={{
-                  width: 40,
-                  height: 40,
-                  backgroundColor: "#6a1b9a",
-                  fontSize: 15,
+                  width: { xs: 34, sm: 38 },
+                  height: { xs: 34, sm: 38 },
+                  backgroundColor: "#6A1B9A",
+                  fontSize: "13px",
                   fontWeight: 700,
                 }}
               >
-                {String(user?.name || "P")
-                  .charAt(0)
-                  .toUpperCase()}
+                {String(user?.name || "P").charAt(0).toUpperCase()}
               </Avatar>
             </IconButton>
 
@@ -460,57 +425,37 @@ const PackagingLayout = () => {
               anchorEl={anchorEl}
               open={Boolean(anchorEl)}
               onClose={handleProfileMenuClose}
-              anchorOrigin={{
-                vertical: "bottom",
-                horizontal: "right",
-              }}
-              transformOrigin={{
-                vertical: "top",
-                horizontal: "right",
-              }}
+              anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+              transformOrigin={{ vertical: "top", horizontal: "right" }}
             >
-              <MenuItem disabled>
-                <AccountCircleRoundedIcon
-                  sx={{
-                    mr: 1,
-                    fontSize: 20,
-                  }}
-                />
-
-                {user?.name || "Packaging Staff"}
+              <MenuItem onClick={handleOpenProfile} sx={{ fontSize: "13px" }}>
+                <AccountCircleRoundedIcon sx={{ mr: 1, fontSize: 18 }} />
+                {user?.name || "Profile"}
               </MenuItem>
 
               <Divider />
 
-              <MenuItem onClick={handleLogout}>
-                <LogoutRoundedIcon
-                  sx={{
-                    mr: 1,
-                    fontSize: 20,
-                  }}
-                />
-
+              <MenuItem onClick={handleLogout} sx={{ fontSize: "13px", color: "#DC2626" }}>
+                <LogoutRoundedIcon sx={{ mr: 1, fontSize: 18 }} />
                 Logout
               </MenuItem>
             </Menu>
           </Toolbar>
         </AppBar>
 
-        {/* =================================================
-            PAGE CONTENT
-        ================================================= */}
-
         <Box
           component="main"
           sx={{
             flexGrow: 1,
-            p: {
-              xs: 1.5,
-              sm: 2.5,
-              md: 3,
-            },
+            width: "100%",
+            maxWidth: "100%",
+            minWidth: 0,
+            boxSizing: "border-box",
+            px: { xs: 1.25, sm: 2.5, md: 3 },
+            py: { xs: 1.5, sm: 2.5 },
           }}
         >
+          <BackButton sx={{ px: 0, pt: 0, mb: 1 }} />
           <Outlet />
         </Box>
       </Box>

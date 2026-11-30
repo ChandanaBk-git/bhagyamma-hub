@@ -1,16 +1,16 @@
 import {
   AppBar,
-  Toolbar,
-  Typography,
+  Badge,
   Box,
   IconButton,
-  Badge,
+  Toolbar,
   Tooltip,
+  Typography,
 } from "@mui/material";
 
 import {
-  Notifications,
   Menu,
+  Notifications,
   ShoppingCart,
 } from "@mui/icons-material";
 
@@ -30,7 +30,7 @@ const MemberTopbar = ({ onMenuClick }) => {
   const [unreadCount, setUnreadCount] = useState(0);
 
   const user = JSON.parse(
-    localStorage.getItem("user") || "{}"
+    localStorage.getItem("user") || sessionStorage.getItem("user") || "{}"
   );
 
   // =====================================================
@@ -79,10 +79,7 @@ const MemberTopbar = ({ onMenuClick }) => {
 
     fetchUnreadCount();
 
-    const intervalId = setInterval(
-      fetchUnreadCount,
-      30000
-    );
+    const intervalId = setInterval(fetchUnreadCount, 30000);
 
     return () => {
       isMounted = false;
@@ -97,6 +94,7 @@ const MemberTopbar = ({ onMenuClick }) => {
       sx={{
         bgcolor: "#ffffff",
         color: "#333333",
+        borderBottom: "1px solid #E5E7EB",
         borderRadius: 0,
         zIndex: (theme) => theme.zIndex.drawer + 1,
       }}
@@ -104,49 +102,57 @@ const MemberTopbar = ({ onMenuClick }) => {
       <Toolbar
         sx={{
           minHeight: {
-            xs: 56,
-            sm: 62,
-            md: 66,
+            xs: "58px !important",
+            sm: "62px !important",
+            md: "66px !important",
           },
-
+          height: {
+            xs: "58px",
+            sm: "62px",
+            md: "66px",
+          },
           px: {
-            xs: 0.75,
-            sm: 1.5,
-            md: 2,
+            xs: 1.25,
+            sm: 2,
+            md: 2.5,
           },
-
-          gap: 0.5,
+          gap: { xs: 0.75, sm: 1 },
           borderRadius: 0,
         }}
       >
-        {/* MOBILE MENU */}
-
+        {/* ENLARGED 46x46 TAP-FRIENDLY MOBILE MENU BUTTON */}
         <IconButton
           edge="start"
+          aria-label="Open menu"
           onClick={onMenuClick}
           sx={{
             display: {
-              xs: "flex",
+              xs: "inline-flex",
               md: "none",
             },
-
-            mr: 0.5,
+            width: 46,
+            height: 46,
+            minWidth: 46,
+            minHeight: 46,
+            p: 1.25,
+            ml: -0.75,
+            mr: 0.25,
             color: "#2E7D32",
-            width: 34,
-            height: 34,
-            borderRadius: 0,
-            p: 0.25,
+            borderRadius: "10px",
+            flexShrink: 0,
+            touchAction: "manipulation",
+            "&:hover": {
+              bgcolor: "rgba(46, 125, 50, 0.08)",
+            },
+            "&:active": {
+              bgcolor: "rgba(46, 125, 50, 0.16)",
+            },
           }}
         >
-          <Menu
-            sx={{
-              fontSize: 24,
-            }}
-          />
+          <Menu sx={{ fontSize: 26 }} />
         </IconButton>
 
         {/* MEMBER LOGO */}
-
         <Box
           component="img"
           src={logo}
@@ -157,9 +163,8 @@ const MemberTopbar = ({ onMenuClick }) => {
               xs: "block",
               md: "none",
             },
-
-            width: 36,
-            height: 36,
+            width: 34,
+            height: 34,
             objectFit: "contain",
             flexShrink: 0,
             cursor: "pointer",
@@ -168,7 +173,6 @@ const MemberTopbar = ({ onMenuClick }) => {
         />
 
         {/* WELCOME SECTION */}
-
         <Box
           sx={{
             flexGrow: 1,
@@ -180,11 +184,11 @@ const MemberTopbar = ({ onMenuClick }) => {
             fontWeight="bold"
             sx={{
               fontSize: {
-                xs: "1rem",
-                sm: "1.25rem",
+                xs: "0.95rem",
+                sm: "1.15rem",
+                md: "1.25rem",
               },
-
-              lineHeight: 1.3,
+              lineHeight: 1.25,
               whiteSpace: "nowrap",
               overflow: "hidden",
               textOverflow: "ellipsis",
@@ -201,13 +205,11 @@ const MemberTopbar = ({ onMenuClick }) => {
                 xs: "none",
                 sm: "block",
               },
-
               fontSize: {
-                xs: "0.72rem",
-                sm: "0.875rem",
+                sm: "0.8rem",
+                md: "0.85rem",
               },
-
-              mt: 0.3,
+              mt: 0.2,
             }}
           >
             Member ID : {user?.userId || "-"}
@@ -215,26 +217,16 @@ const MemberTopbar = ({ onMenuClick }) => {
         </Box>
 
         {/* CART */}
-
         <Tooltip title="My Cart">
           <IconButton
             onClick={handleCartClick}
             aria-label="My Cart"
             sx={{
               color: "#2E7D32",
-
-              width: {
-                xs: 40,
-                sm: 44,
-              },
-
-              height: {
-                xs: 40,
-                sm: 44,
-              },
-
-              borderRadius: 0,
-
+              width: { xs: 42, sm: 44 },
+              height: { xs: 42, sm: 44 },
+              borderRadius: "10px",
+              flexShrink: 0,
               "&:hover": {
                 bgcolor: "#E8F5E9",
               },
@@ -246,39 +238,22 @@ const MemberTopbar = ({ onMenuClick }) => {
               max={99}
               showZero={false}
             >
-              <ShoppingCart
-                sx={{
-                  fontSize: {
-                    xs: 25,
-                    sm: 28,
-                  },
-                }}
-              />
+              <ShoppingCart sx={{ fontSize: { xs: 24, sm: 26 } }} />
             </Badge>
           </IconButton>
         </Tooltip>
 
         {/* NOTIFICATIONS */}
-
         <Tooltip title="Notifications">
           <IconButton
             onClick={handleNotificationClick}
             aria-label="Notifications"
             sx={{
               color: "#666",
-
-              width: {
-                xs: 40,
-                sm: 44,
-              },
-
-              height: {
-                xs: 40,
-                sm: 44,
-              },
-
-              borderRadius: 0,
-
+              width: { xs: 42, sm: 44 },
+              height: { xs: 42, sm: 44 },
+              borderRadius: "10px",
+              flexShrink: 0,
               "&:hover": {
                 bgcolor: "#F5F5F5",
               },
@@ -290,14 +265,7 @@ const MemberTopbar = ({ onMenuClick }) => {
               max={99}
               showZero={false}
             >
-              <Notifications
-                sx={{
-                  fontSize: {
-                    xs: 24,
-                    sm: 27,
-                  },
-                }}
-              />
+              <Notifications sx={{ fontSize: { xs: 23, sm: 25 } }} />
             </Badge>
           </IconButton>
         </Tooltip>

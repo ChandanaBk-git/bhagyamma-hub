@@ -46,9 +46,7 @@ const currency = (value) =>
 
 const formatDate = (value) => {
   if (!value) return "—";
-
   const date = new Date(value);
-
   return Number.isNaN(date.getTime())
     ? "—"
     : date.toLocaleString("en-IN", {
@@ -60,13 +58,7 @@ const formatDate = (value) => {
 const getActorName = (actor) => {
   if (!actor) return "Unknown user";
   if (typeof actor === "string") return actor;
-
-  return (
-    actor.name ||
-    actor.email ||
-    actor.userId ||
-    "Unknown user"
-  );
+  return actor.name || actor.email || actor.userId || "Unknown user";
 };
 
 const actionColor = (action) => {
@@ -86,7 +78,6 @@ const AuditDetails = ({ value }) => {
   }
 
   const entries = Object.entries(value);
-
   if (!entries.length) {
     return (
       <Typography variant="body2" color="text.secondary">
@@ -169,7 +160,6 @@ const FinanceAuditLogs = () => {
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
   const [logs, setLogs] = useState([]);
-
   const [pagination, setPagination] = useState({
     page: 0,
     limit: 20,
@@ -198,13 +188,9 @@ const FinanceAuditLogs = () => {
       if (from) params.from = from;
       if (to) params.to = to;
 
-      const response = await API.get(
-        "/admin/finance/audit-logs",
-        { params }
-      );
+      const response = await API.get("/admin/finance/audit-logs", { params });
 
       setLogs(response.data?.data || []);
-
       setPagination((previous) => ({
         ...previous,
         total: Number(response.data?.pagination?.total || 0),
@@ -217,13 +203,7 @@ const FinanceAuditLogs = () => {
     } finally {
       setLoading(false);
     }
-  }, [
-    pagination.page,
-    pagination.limit,
-    action,
-    from,
-    to,
-  ]);
+  }, [pagination.page, pagination.limit, action, from, to]);
 
   useEffect(() => {
     loadAuditLogs();
@@ -234,11 +214,7 @@ const FinanceAuditLogs = () => {
     setFrom("");
     setTo("");
     setExpanded({});
-
-    setPagination((previous) => ({
-      ...previous,
-      page: 0,
-    }));
+    setPagination((previous) => ({ ...previous, page: 0 }));
   };
 
   const toggleDetails = (id) => {
@@ -265,14 +241,14 @@ const FinanceAuditLogs = () => {
           </Typography>
 
           <Grid container spacing={2}>
-            <Grid item xs={12} md={6}>
+            <Grid size={{ xs: 12, md: 6 }}>
               <Typography fontWeight={700} sx={{ mb: 1 }}>
                 Before
               </Typography>
               <AuditDetails value={log.before} />
             </Grid>
 
-            <Grid item xs={12} md={6}>
+            <Grid size={{ xs: 12, md: 6 }}>
               <Typography fontWeight={700} sx={{ mb: 1 }}>
                 After
               </Typography>
@@ -313,7 +289,6 @@ const FinanceAuditLogs = () => {
 
     return logs.map((log) => {
       const id = log._id;
-
       const expenseNumber =
         log.expenseNumber ||
         log.expense?.expenseNumber ||
@@ -337,13 +312,7 @@ const FinanceAuditLogs = () => {
             overflow: "hidden",
           }}
         >
-          <CardContent
-            sx={{
-              p: 1.5,
-              "&:last-child": { pb: 1.5 },
-              minWidth: 0,
-            }}
-          >
+          <CardContent sx={{ p: 1.5, "&:last-child": { pb: 1.5 }, minWidth: 0 }}>
             <Stack
               direction="row"
               alignItems="flex-start"
@@ -351,10 +320,7 @@ const FinanceAuditLogs = () => {
               spacing={1}
             >
               <Box sx={{ minWidth: 0, flex: 1 }}>
-                <Typography
-                  fontWeight={800}
-                  sx={{ overflowWrap: "anywhere" }}
-                >
+                <Typography fontWeight={800} sx={{ overflowWrap: "anywhere" }}>
                   {expenseNumber}
                 </Typography>
 
@@ -387,23 +353,15 @@ const FinanceAuditLogs = () => {
 
             <Divider sx={{ my: 1.25 }} />
 
-            <Typography
-              variant="body2"
-              sx={{ overflowWrap: "anywhere" }}
-            >
-              <strong>Performed by:</strong>{" "}
-              {getActorName(log.performedBy)}
+            <Typography variant="body2" sx={{ overflowWrap: "anywhere" }}>
+              <strong>Performed by:</strong> {getActorName(log.performedBy)}
             </Typography>
 
             {log.performedBy?.email && (
               <Typography
                 variant="caption"
                 color="text.secondary"
-                sx={{
-                  display: "block",
-                  mt: 0.25,
-                  overflowWrap: "anywhere",
-                }}
+                sx={{ display: "block", mt: 0.25, overflowWrap: "anywhere" }}
               >
                 {log.performedBy.email}
               </Typography>
@@ -433,9 +391,7 @@ const FinanceAuditLogs = () => {
               size="small"
               variant="outlined"
               sx={{ mt: 1.5, minHeight: 40 }}
-              startIcon={
-                expanded[id] ? <ExpandLess /> : <ExpandMore />
-              }
+              startIcon={expanded[id] ? <ExpandLess /> : <ExpandMore />}
               onClick={() => toggleDetails(id)}
             >
               {expanded[id] ? "Hide Details" : "View Details"}
@@ -466,7 +422,6 @@ const FinanceAuditLogs = () => {
           {logs.length ? (
             logs.map((log) => {
               const id = log._id;
-
               const expenseNumber =
                 log.expenseNumber ||
                 log.expense?.expenseNumber ||
@@ -484,19 +439,9 @@ const FinanceAuditLogs = () => {
                       {formatDate(log.createdAt)}
                     </TableCell>
 
-                    <TableCell
-                      sx={{
-                        minWidth: 130,
-                        overflowWrap: "anywhere",
-                      }}
-                    >
+                    <TableCell sx={{ minWidth: 130, overflowWrap: "anywhere" }}>
                       {expenseNumber}
-
-                      <Typography
-                        variant="caption"
-                        display="block"
-                        color="text.secondary"
-                      >
+                      <Typography variant="caption" display="block" color="text.secondary">
                         {log.expense?.category || ""}
                       </Typography>
                     </TableCell>
@@ -513,7 +458,6 @@ const FinanceAuditLogs = () => {
                       <Typography variant="body2" fontWeight={700}>
                         {getActorName(log.performedBy)}
                       </Typography>
-
                       <Typography
                         variant="caption"
                         color="text.secondary"
@@ -522,11 +466,7 @@ const FinanceAuditLogs = () => {
                       >
                         {log.performedBy?.email || ""}
                       </Typography>
-
-                      <Typography
-                        variant="caption"
-                        color="text.secondary"
-                      >
+                      <Typography variant="caption" color="text.secondary">
                         {log.performedByRole || "MANAGER"}
                       </Typography>
                     </TableCell>
@@ -545,13 +485,7 @@ const FinanceAuditLogs = () => {
                       <Button
                         size="small"
                         onClick={() => toggleDetails(id)}
-                        endIcon={
-                          expanded[id] ? (
-                            <ExpandLess />
-                          ) : (
-                            <ExpandMore />
-                          )
-                        }
+                        endIcon={expanded[id] ? <ExpandLess /> : <ExpandMore />}
                       >
                         {expanded[id] ? "Hide" : "View"}
                       </Button>
@@ -561,10 +495,7 @@ const FinanceAuditLogs = () => {
                   <TableRow>
                     <TableCell
                       colSpan={6}
-                      sx={{
-                        p: 0,
-                        borderBottom: expanded[id] ? undefined : 0,
-                      }}
+                      sx={{ p: 0, borderBottom: expanded[id] ? undefined : 0 }}
                     >
                       {renderDetails(log)}
                     </TableCell>
@@ -589,7 +520,8 @@ const FinanceAuditLogs = () => {
       sx={{
         p: { xs: 1, sm: 2, md: 3 },
         width: "100%",
-        maxWidth: "100%",
+        maxWidth: { xs: "100%", xl: "1400px" },
+        mx: "auto",
         minWidth: 0,
         boxSizing: "border-box",
         overflowX: "clip",
@@ -603,14 +535,8 @@ const FinanceAuditLogs = () => {
         sx={{ mb: 2.5, minWidth: 0 }}
       >
         <Box sx={{ minWidth: 0 }}>
-          <Stack
-            direction="row"
-            spacing={1}
-            alignItems="center"
-            sx={{ minWidth: 0 }}
-          >
+          <Stack direction="row" spacing={1} alignItems="center" sx={{ minWidth: 0 }}>
             <Shield color="primary" />
-
             <Typography
               variant="h5"
               fontWeight={800}
@@ -624,11 +550,7 @@ const FinanceAuditLogs = () => {
             </Typography>
           </Stack>
 
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            sx={{ mt: 0.75 }}
-          >
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
             Review expense activity and recorded changes.
           </Typography>
         </Box>
@@ -671,7 +593,7 @@ const FinanceAuditLogs = () => {
         </Typography>
 
         <Grid container spacing={1.5}>
-          <Grid item xs={12} sm={6} md={3}>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
             <TextField
               select
               fullWidth
@@ -680,14 +602,10 @@ const FinanceAuditLogs = () => {
               value={action}
               onChange={(event) => {
                 setAction(event.target.value);
-                setPagination((previous) => ({
-                  ...previous,
-                  page: 0,
-                }));
+                setPagination((previous) => ({ ...previous, page: 0 }));
               }}
             >
               <MenuItem value="">All actions</MenuItem>
-
               {ACTIONS.map((item) => (
                 <MenuItem key={item} value={item}>
                   {item}
@@ -696,7 +614,7 @@ const FinanceAuditLogs = () => {
             </TextField>
           </Grid>
 
-          <Grid item xs={12} sm={6} md={3}>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
             <TextField
               fullWidth
               size="small"
@@ -705,16 +623,13 @@ const FinanceAuditLogs = () => {
               value={from}
               onChange={(event) => {
                 setFrom(event.target.value);
-                setPagination((previous) => ({
-                  ...previous,
-                  page: 0,
-                }));
+                setPagination((previous) => ({ ...previous, page: 0 }));
               }}
               InputLabelProps={{ shrink: true }}
             />
           </Grid>
 
-          <Grid item xs={12} sm={6} md={3}>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
             <TextField
               fullWidth
               size="small"
@@ -723,16 +638,13 @@ const FinanceAuditLogs = () => {
               value={to}
               onChange={(event) => {
                 setTo(event.target.value);
-                setPagination((previous) => ({
-                  ...previous,
-                  page: 0,
-                }));
+                setPagination((previous) => ({ ...previous, page: 0 }));
               }}
               InputLabelProps={{ shrink: true }}
             />
           </Grid>
 
-          <Grid item xs={12} sm={6} md={3}>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
             <Button
               fullWidth
               variant="outlined"
@@ -762,7 +674,6 @@ const FinanceAuditLogs = () => {
           >
             Activity History
           </Typography>
-
           <Typography variant="body2" color="text.secondary">
             {pagination.total} audit records
           </Typography>
@@ -773,9 +684,7 @@ const FinanceAuditLogs = () => {
             <CircularProgress />
           </Box>
         ) : isMobile ? (
-          <Box sx={{ px: 1, pb: 0.5, minWidth: 0 }}>
-            {renderMobileCards()}
-          </Box>
+          <Box sx={{ px: 1, pb: 0.5, minWidth: 0 }}>{renderMobileCards()}</Box>
         ) : (
           renderDesktopTable()
         )}
@@ -789,10 +698,7 @@ const FinanceAuditLogs = () => {
           rowsPerPage={pagination.limit}
           rowsPerPageOptions={[10, 20, 50, 100]}
           onPageChange={(_, page) => {
-            setPagination((previous) => ({
-              ...previous,
-              page,
-            }));
+            setPagination((previous) => ({ ...previous, page }));
           }}
           onRowsPerPageChange={(event) => {
             setPagination({
@@ -811,10 +717,9 @@ const FinanceAuditLogs = () => {
               justifyContent: { xs: "center", sm: "flex-end" },
               rowGap: 1,
             },
-            ".MuiTablePagination-selectLabel, .MuiTablePagination-displayedRows":
-              {
-                fontSize: { xs: "0.7rem", sm: "0.875rem" },
-              },
+            ".MuiTablePagination-selectLabel, .MuiTablePagination-displayedRows": {
+              fontSize: { xs: "0.7rem", sm: "0.875rem" },
+            },
           }}
         />
       </Paper>

@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import {
+  Alert,
   Box,
   Card,
   CardContent,
-  Typography,
-  Grid,
+  Chip,
   CircularProgress,
-  Alert,
+  Divider,
+  Grid,
+  Typography,
 } from "@mui/material";
 
 const Profile = () => {
@@ -17,26 +19,17 @@ const Profile = () => {
   useEffect(() => {
     try {
       const storedUser =
-        localStorage.getItem("user");
+        localStorage.getItem("user") || sessionStorage.getItem("user");
 
       if (!storedUser) {
         setError("Admin session not found.");
         return;
       }
 
-      const parsedUser =
-        JSON.parse(storedUser);
-
-      setUser(parsedUser);
+      setUser(JSON.parse(storedUser));
     } catch (err) {
-      console.error(
-        "Admin profile error:",
-        err
-      );
-
-      setError(
-        "Unable to load admin profile."
-      );
+      console.error("Admin profile error:", err);
+      setError("Unable to load admin profile.");
     } finally {
       setLoading(false);
     }
@@ -46,156 +39,132 @@ const Profile = () => {
     return (
       <Box
         sx={{
-          minHeight: "70vh",
+          minHeight: { xs: "50vh", md: "70vh" },
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
         }}
       >
-        <CircularProgress />
+        <CircularProgress color="success" />
       </Box>
     );
   }
 
   if (error) {
     return (
-      <Box sx={{ p: 3 }}>
-        <Alert severity="error">
-          {error}
-        </Alert>
+      <Box sx={{ p: { xs: 1.5, sm: 3 } }}>
+        <Alert severity="error">{error}</Alert>
       </Box>
     );
   }
 
+  const infoItems = [
+    { label: "Full Name", value: user?.name || "Admin" },
+    { label: "User ID", value: user?.userId || "-" },
+    { label: "Email", value: user?.email || "-" },
+    { label: "Mobile Number", value: user?.mobile || "-" },
+    { label: "Role", value: user?.role || "ADMIN" },
+  ];
+
   return (
-    <Box sx={{ p: { xs: 2, md: 4 } }}>
+    <Box
+      sx={{
+        width: "100%",
+        maxWidth: { xs: "100%", md: "920px" },
+        minWidth: 0,
+        mx: "auto",
+        boxSizing: "border-box",
+        px: { xs: 1.25, sm: 2.5, md: 3 },
+        pt: { xs: 1.25, sm: 2, md: 2.5 },
+        pb: { xs: 3, sm: 4 },
+      }}
+    >
       <Typography
-        variant="h4"
-        fontWeight={700}
-        mb={1}
+        component="h1"
+        sx={{
+          fontSize: { xs: "21px", sm: "25px", md: "28px" },
+          fontWeight: 700,
+          lineHeight: 1.25,
+          color: "#1F2937",
+          mb: 0.5,
+        }}
       >
         Admin Profile
       </Typography>
 
       <Typography
         color="text.secondary"
-        mb={4}
+        sx={{
+          fontSize: { xs: "12.5px", sm: "14px" },
+          mb: { xs: 2, sm: 3 },
+        }}
       >
         View your administrator account information.
       </Typography>
 
       <Card
+        elevation={0}
         sx={{
-          borderRadius: 4,
-          boxShadow: 3,
+          borderRadius: { xs: 2.5, md: 3 },
+          border: "1px solid #DDE3EA",
+          boxShadow: "0 2px 10px rgba(0,0,0,0.04)",
         }}
       >
-        <CardContent sx={{ p: { xs: 2, md: 4 } }}>
+        <CardContent sx={{ p: { xs: 2, sm: 3, md: 4 } }}>
           <Typography
-            variant="h5"
-            fontWeight={700}
-            mb={3}
+            sx={{
+              fontSize: { xs: "17px", sm: "20px" },
+              fontWeight: 700,
+              mb: 1.5,
+            }}
           >
             Account Information
           </Typography>
 
-          <Grid container spacing={3}>
-            <Grid item xs={12} md={6}>
-              <Typography
-                variant="body2"
-                color="text.secondary"
-              >
-                Full Name
-              </Typography>
+          <Divider sx={{ mb: { xs: 2, sm: 3 } }} />
 
-              <Typography
-                fontWeight={600}
-                mt={0.5}
-              >
-                {user?.name || "Admin"}
-              </Typography>
-            </Grid>
+          <Grid container spacing={{ xs: 2, sm: 2.5, md: 3 }}>
+            {infoItems.map((item) => (
+              <Grid key={item.label} size={{ xs: 12, sm: 6 }}>
+                <Typography
+                  sx={{
+                    fontSize: { xs: "11.5px", sm: "12.5px" },
+                    color: "text.secondary",
+                  }}
+                >
+                  {item.label}
+                </Typography>
 
-            <Grid item xs={12} md={6}>
-              <Typography
-                variant="body2"
-                color="text.secondary"
-              >
-                User ID
-              </Typography>
+                <Typography
+                  sx={{
+                    fontSize: { xs: "14px", sm: "15.5px" },
+                    fontWeight: 600,
+                    mt: 0.4,
+                    wordBreak: "break-word",
+                  }}
+                >
+                  {item.value}
+                </Typography>
+              </Grid>
+            ))}
 
+            <Grid size={{ xs: 12, sm: 6 }}>
               <Typography
-                fontWeight={600}
-                mt={0.5}
-              >
-                {user?.userId || "-"}
-              </Typography>
-            </Grid>
-
-            <Grid item xs={12} md={6}>
-              <Typography
-                variant="body2"
-                color="text.secondary"
-              >
-                Email
-              </Typography>
-
-              <Typography
-                fontWeight={600}
-                mt={0.5}
-              >
-                {user?.email || "-"}
-              </Typography>
-            </Grid>
-
-            <Grid item xs={12} md={6}>
-              <Typography
-                variant="body2"
-                color="text.secondary"
-              >
-                Mobile Number
-              </Typography>
-
-              <Typography
-                fontWeight={600}
-                mt={0.5}
-              >
-                {user?.mobile || "-"}
-              </Typography>
-            </Grid>
-
-            <Grid item xs={12} md={6}>
-              <Typography
-                variant="body2"
-                color="text.secondary"
-              >
-                Role
-              </Typography>
-
-              <Typography
-                fontWeight={600}
-                mt={0.5}
-              >
-                {user?.role || "ADMIN"}
-              </Typography>
-            </Grid>
-
-            <Grid item xs={12} md={6}>
-              <Typography
-                variant="body2"
-                color="text.secondary"
+                sx={{
+                  fontSize: { xs: "11.5px", sm: "12.5px" },
+                  color: "text.secondary",
+                  mb: 0.5,
+                }}
               >
                 Status
               </Typography>
 
-              <Typography
-                fontWeight={600}
-                mt={0.5}
-              >
-                {user?.isActive === false
-                  ? "Inactive"
-                  : "Active"}
-              </Typography>
+              <Chip
+                size="small"
+                label={user?.isActive === false ? "Inactive" : "Active"}
+                color={user?.isActive === false ? "error" : "success"}
+                sx={{ fontWeight: 600 }}
+              />
             </Grid>
           </Grid>
         </CardContent>

@@ -192,7 +192,7 @@ export const createProduct = async (formData) => {
 // UPDATE PRODUCT
 // =====================================================
 
-export const updateProduct = async (id, formData) => {
+export const updateProduct = async (id, payload) => {
   try {
     const token = getToken();
 
@@ -202,42 +202,23 @@ export const updateProduct = async (id, formData) => {
       );
     }
 
-    prepareProductFormData(formData);
-
-    console.log("UPDATE PRODUCT ID:", id);
-
-    console.log(
-      "UPDATE PRODUCT FORM DATA:",
-      [...formData.entries()].map(([key, value]) => [
-        key,
-        value instanceof File
-          ? {
-              name: value.name,
-              type: value.type,
-              size: value.size,
-            }
-          : value,
-      ])
-    );
+    const isFormData = payload instanceof FormData;
+    const body = isFormData ? prepareProductFormData(payload) : payload;
 
     const response = await API.put(
       `/products/${id}`,
-      formData,
+      body,
       {
         headers: {
           Authorization: `Bearer ${token}`,
+          ...(!isFormData && { "Content-Type": "application/json" }),
         },
       }
     );
 
-    console.log("UPDATE PRODUCT SUCCESS:", response.data);
-
     return response.data;
   } catch (error) {
     console.error("UPDATE PRODUCT ERROR:", error);
-    console.error("HTTP STATUS:", error.response?.status);
-    console.error("BACKEND RESPONSE:", error.response?.data);
-    console.error("ERROR MESSAGE:", error.message);
 
     throw (
       error.response?.data || {
@@ -247,7 +228,6 @@ export const updateProduct = async (id, formData) => {
     );
   }
 };
-
 // =====================================================
 // DELETE PRODUCT
 // =====================================================

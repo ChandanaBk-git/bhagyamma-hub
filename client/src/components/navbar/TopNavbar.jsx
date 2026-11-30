@@ -4,16 +4,16 @@ import {
   Box,
   IconButton,
   Toolbar,
-  Typography,
   Tooltip,
+  Typography,
   useTheme,
 } from "@mui/material";
 
 import {
-  MenuRounded,
-  MenuOpenRounded,
-  NotificationsNoneRounded,
   AccountCircleRounded,
+  MenuOpenRounded,
+  MenuRounded,
+  NotificationsNoneRounded,
 } from "@mui/icons-material";
 
 import { useNavigate } from "react-router-dom";
@@ -26,7 +26,6 @@ const TopNavbar = ({
   isMobile,
 }) => {
   const theme = useTheme();
-
   const navigate = useNavigate();
 
   /* =====================================================
@@ -37,14 +36,10 @@ const TopNavbar = ({
 
   try {
     user = JSON.parse(
-      localStorage.getItem("user") || "{}"
+      localStorage.getItem("user") || sessionStorage.getItem("user") || "{}"
     );
   } catch (error) {
-    console.error(
-      "Unable to read user:",
-      error
-    );
-
+    console.error("Unable to read user:", error);
     user = {};
   }
 
@@ -58,90 +53,37 @@ const TopNavbar = ({
     user?.username ||
     "User";
 
-  const role = String(
-    user?.role || "MEMBER"
-  ).toUpperCase();
-
-  const initial =
-    name
-      .charAt(0)
-      .toUpperCase();
+  const role = String(user?.role || "MEMBER").toUpperCase();
+  const initial = name.charAt(0).toUpperCase();
 
   /* =====================================================
-     PROFILE ROUTE
+     PROFILE & NAVIGATION ROUTES
   ===================================================== */
 
   const getProfilePath = () => {
-    if (
-      role === "MANAGER"
-    ) {
-      return "/manager/profile";
-    }
-
-    if (
-      role === "ADMIN" ||
-      role === "SUPER_ADMIN"
-    ) {
-      return "/admin/profile";
-    }
-
+    if (role === "MANAGER") return "/manager/profile";
+    if (role === "ADMIN" || role === "SUPER_ADMIN") return "/admin/profile";
     return "/member/profile";
   };
 
-  /* =====================================================
-     PROFILE CLICK
-  ===================================================== */
-
   const handleProfile = () => {
-    navigate(
-      getProfilePath()
-    );
+    navigate(getProfilePath());
   };
-
-  /* =====================================================
-     HOME ROUTE
-  ===================================================== */
 
   const handleHome = () => {
     navigate("/");
   };
 
-  /* =====================================================
-     ROLE LABEL
-  ===================================================== */
-
   const getRoleLabel = () => {
-    if (role === "SUPER_ADMIN") {
-      return "SUPER ADMIN";
-    }
-
-    if (role === "ADMIN") {
-      return "ADMIN";
-    }
-
-    if (role === "MANAGER") {
-      return "MANAGER";
-    }
-
+    if (role === "SUPER_ADMIN") return "SUPER ADMIN";
+    if (role === "ADMIN") return "ADMIN";
+    if (role === "MANAGER") return "MANAGER";
     return "MEMBER";
   };
 
-  /* =====================================================
-     TITLE
-  ===================================================== */
-
   const getTitle = () => {
-    if (role === "MANAGER") {
-      return "Manager Panel";
-    }
-
-    if (
-      role === "ADMIN" ||
-      role === "SUPER_ADMIN"
-    ) {
-      return "Admin Panel";
-    }
-
+    if (role === "MANAGER") return "Manager Panel";
+    if (role === "ADMIN" || role === "SUPER_ADMIN") return "Admin Panel";
     return "Bhagyamma Hub";
   };
 
@@ -151,59 +93,43 @@ const TopNavbar = ({
       elevation={0}
       sx={{
         bgcolor: "#FFFFFF",
-
         color: "#0F172A",
-
-        borderBottom:
-          "1px solid #E5E7EB",
-
+        borderBottom: "1px solid #E5E7EB",
         width: {
           xs: "100%",
           md: `calc(100% - ${drawerWidth}px)`,
         },
-
         ml: {
           xs: 0,
           md: `${drawerWidth}px`,
         },
-
-        transition:
-          "all 0.3s ease",
-
-        boxShadow:
-          "0 2px 10px rgba(0,0,0,0.05)",
-
+        transition: "all 0.3s ease",
+        boxShadow: "0 2px 10px rgba(0,0,0,0.05)",
         zIndex: 1100,
       }}
     >
       <Toolbar
         sx={{
           minHeight: {
-            xs: 74,
-            sm: 80,
-            md: 86,
+            xs: "58px !important",
+            sm: "62px !important",
+            md: "66px !important",
           },
-
-          py: {
-            xs: 0.75,
-            md: 1,
+          height: {
+            xs: "58px",
+            sm: "62px",
+            md: "66px",
           },
-
           px: {
-            xs: 1.5,
+            xs: 1.25,
             sm: 2.5,
-            md: 3.5,
+            md: 3,
           },
-
           display: "flex",
-
-          justifyContent:
-            "space-between",
-
+          justifyContent: "space-between",
           gap: 1,
         }}
       >
-
         {/* =================================================
             LEFT SECTION
         ================================================= */}
@@ -211,26 +137,24 @@ const TopNavbar = ({
         <Box
           sx={{
             display: "flex",
-
             alignItems: "center",
-
             minWidth: 0,
           }}
         >
-
-          {/* MENU BUTTON */}
-
+          {/* ENLARGED 46x46 TAP-FRIENDLY MENU BUTTON */}
           <Tooltip
             title={
               isMobile
                 ? "Open menu"
                 : collapsed
-                ? "Expand menu"
-                : "Collapse menu"
+                  ? "Expand menu"
+                  : "Collapse menu"
             }
           >
             <IconButton
               color="inherit"
+              edge="start"
+              aria-label={isMobile ? "Open menu" : "Toggle menu"}
               onClick={() => {
                 if (isMobile) {
                   handleDrawerToggle();
@@ -239,10 +163,26 @@ const TopNavbar = ({
                 }
               }}
               sx={{
+                width: 46,
+                height: 46,
+                minWidth: 46,
+                minHeight: 46,
+                p: 1.25,
+                ml: -0.75,
+                mr: { xs: 0.5, sm: 1 },
+                borderRadius: "10px",
                 flexShrink: 0,
+                touchAction: "manipulation",
+                color: "#1B5E20",
+                "&:hover": {
+                  bgcolor: "rgba(27, 94, 32, 0.08)",
+                },
+                "&:active": {
+                  bgcolor: "rgba(27, 94, 32, 0.16)",
+                },
               }}
             >
-              {collapsed ? (
+              {isMobile || collapsed ? (
                 <MenuRounded sx={{ fontSize: 26 }} />
               ) : (
                 <MenuOpenRounded sx={{ fontSize: 26 }} />
@@ -250,37 +190,20 @@ const TopNavbar = ({
             </IconButton>
           </Tooltip>
 
-
           {/* BRAND / TITLE */}
-
-          <Box
-            sx={{
-              ml: {
-                xs: 0.75,
-                sm: 1.5,
-              },
-
-              minWidth: 0,
-            }}
-          >
+          <Box sx={{ minWidth: 0 }}>
             <Typography
               sx={{
                 fontSize: {
-                  xs: 17,
-                  sm: 20,
-                  md: 22,
+                  xs: "15.5px",
+                  sm: "18px",
+                  md: "20px",
                 },
-
                 fontWeight: 800,
-
-                lineHeight: 1.2,
-
+                lineHeight: 1.15,
                 whiteSpace: "nowrap",
-
                 overflow: "hidden",
-
-                textOverflow:
-                  "ellipsis",
+                textOverflow: "ellipsis",
               }}
             >
               Bhagyamma Hub
@@ -289,26 +212,19 @@ const TopNavbar = ({
             <Typography
               sx={{
                 fontSize: {
-                  xs: 11,
-                  sm: 12,
-                  md: 13,
+                  xs: "10.5px",
+                  sm: "11.5px",
+                  md: "12px",
                 },
-
-                color:
-                  "text.secondary",
-
-                mt: 0.25,
-
-                whiteSpace:
-                  "nowrap",
+                color: "text.secondary",
+                lineHeight: 1.2,
+                whiteSpace: "nowrap",
               }}
             >
               {getTitle()}
             </Typography>
           </Box>
-
         </Box>
-
 
         {/* =================================================
             RIGHT SECTION
@@ -317,238 +233,120 @@ const TopNavbar = ({
         <Box
           sx={{
             display: "flex",
-
             alignItems: "center",
-
             gap: {
               xs: 0.75,
               sm: 1.25,
-              md: 1.75,
+              md: 1.5,
             },
-
             flexShrink: 0,
           }}
         >
-
-          {/* =================================================
-              HOME
-          ================================================= */}
-
-          <Tooltip
-            title="Main Home"
-          >
+          {/* HOME */}
+          <Tooltip title="Main Home">
             <IconButton
               onClick={handleHome}
               sx={{
-                color:
-                  "#475569",
-
+                color: "#475569",
+                borderRadius: "8px",
+                px: 1.25,
                 display: {
                   xs: "none",
                   sm: "inline-flex",
                 },
-
                 "&:hover": {
-                  bgcolor:
-                    "#F1F5F9",
+                  bgcolor: "#F1F5F9",
                 },
               }}
             >
-              <span
-                style={{
-                  fontSize: 15,
-                  fontWeight: 600,
-                }}
-              >
-                Home
-              </span>
+              <span style={{ fontSize: 14, fontWeight: 600 }}>Home</span>
             </IconButton>
           </Tooltip>
 
-
-          {/* =================================================
-              NOTIFICATIONS
-          ================================================= */}
-
-          <Tooltip
-            title="Notifications"
-          >
+          {/* NOTIFICATIONS */}
+          <Tooltip title="Notifications">
             <IconButton
               sx={{
-                bgcolor:
-                  "#F5F7FA",
-
-                color:
-                  "#475569",
-
-                width: 42,
-                height: 42,
-
+                bgcolor: "#F5F7FA",
+                color: "#475569",
+                width: { xs: 38, sm: 40 },
+                height: { xs: 38, sm: 40 },
                 "&:hover": {
-                  bgcolor:
-                    "#E8F5E9",
+                  bgcolor: "#E8F5E9",
                 },
               }}
             >
-              <NotificationsNoneRounded />
+              <NotificationsNoneRounded fontSize="small" />
             </IconButton>
           </Tooltip>
 
-
-          {/* =================================================
-              USER PROFILE
-          ================================================= */}
-
+          {/* USER PROFILE */}
           <Box
-            onClick={
-              handleProfile
-            }
+            onClick={handleProfile}
             sx={{
               display: "flex",
-
               alignItems: "center",
-
-              gap: {
-                xs: 0.5,
-                sm: 1,
-              },
-
+              gap: { xs: 0.5, sm: 1 },
               cursor: "pointer",
-
               borderRadius: 2,
-
-              px: {
-                xs: 0.5,
-                sm: 1,
-              },
-
-              py: 0.6,
-
-              transition:
-                "background-color 0.2s ease",
-
+              px: { xs: 0.5, sm: 1 },
+              py: 0.5,
+              transition: "background-color 0.2s ease",
               "&:hover": {
-                bgcolor:
-                  "#F1F5F9",
+                bgcolor: "#F1F5F9",
               },
             }}
           >
-
-            {/* AVATAR */}
-
             <Avatar
               sx={{
-                width: {
-                  xs: 38,
-                  sm: 44,
-                  md: 46,
-                },
-
-                height: {
-                  xs: 38,
-                  sm: 44,
-                  md: 46,
-                },
-
+                width: { xs: 35, sm: 38, md: 40 },
+                height: { xs: 35, sm: 38, md: 40 },
                 bgcolor:
-                  role === "MANAGER"
-                    ? "#E8F5E9"
-                    : theme.palette
-                        .primary
-                        .main,
-
-                color:
-                  role === "MANAGER"
-                    ? "#2E7D32"
-                    : "#FFFFFF",
-
+                  role === "MANAGER" ? "#E8F5E9" : theme.palette.primary.main,
+                color: role === "MANAGER" ? "#2E7D32" : "#FFFFFF",
                 fontWeight: 800,
-
-                fontSize: {
-                  xs: 15,
-                  sm: 17,
-                },
+                fontSize: { xs: 14, sm: 15 },
               }}
             >
               {initial}
             </Avatar>
 
-
-            {/* USER INFORMATION */}
-
             <Box
               sx={{
-                display: {
-                  xs: "none",
-                  sm: "flex",
-                },
-
-                flexDirection:
-                  "column",
-
-                alignItems:
-                  "flex-start",
-
+                display: { xs: "none", sm: "flex" },
+                flexDirection: "column",
+                alignItems: "flex-start",
                 minWidth: 0,
-
-                maxWidth: {
-                  sm: 130,
-                  md: 190,
-                },
+                maxWidth: { sm: 130, md: 180 },
               }}
             >
-
               <Typography
                 fontWeight={700}
-                fontSize={{
-                  sm: 13,
-                  md: 15,
-                }}
+                fontSize={{ sm: 13, md: 14 }}
                 noWrap
-                sx={{
-                  maxWidth: "100%",
-                }}
+                sx={{ maxWidth: "100%", lineHeight: 1.2 }}
               >
                 {name}
               </Typography>
 
-
               <Typography
                 variant="caption"
                 color="text.secondary"
-                sx={{
-                  fontSize: {
-                    sm: 10,
-                    md: 11,
-                  },
-
-                  lineHeight: 1.2,
-                }}
+                sx={{ fontSize: { sm: 10, md: 11 }, lineHeight: 1.15 }}
               >
                 {getRoleLabel()}
               </Typography>
-
             </Box>
-
-
-            {/* PROFILE ICON */}
 
             <AccountCircleRounded
               sx={{
-                display: {
-                  xs: "none",
-                  md: "block",
-                },
-
-                color:
-                  "#64748B",
+                display: { xs: "none", md: "block" },
+                color: "#64748B",
+                fontSize: 20,
               }}
             />
-
           </Box>
-
         </Box>
-
       </Toolbar>
     </AppBar>
   );

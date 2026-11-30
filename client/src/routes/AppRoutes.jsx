@@ -1,4 +1,3 @@
-
 import {
   Routes,
   Route,
@@ -25,6 +24,12 @@ import PackagingDashboard from "../pages/Packaging/Dashboard";
 import PackagingOrders from "../pages/Packaging/Orders";
 import PackagingOrderDetails from "../pages/Packaging/OrderDetails";
 import PackagingProfile from "../pages/Packaging/Profile";
+
+// =====================================================
+// WHOLESALER
+// =====================================================
+
+import WholesalerDashboard from "../pages/Wholesaler/Dashboard";
 
 // =====================================================
 // PUBLIC PAGES
@@ -102,11 +107,11 @@ import ReferralTreePage from "../pages/Admin/ReferralTreePage";
 import AdminOrders from "../pages/Admin/Orders";
 import Categories from "../pages/Admin/Categories";
 import AdminPolicies from "../pages/Admin/Policies/AdminPolicies";
-// import AdminPolicies from "../pages/Admin/Policies/AdminPolicies";
 import EditPolicy from "../pages/Admin/Policies/EditPolicy";
-import PolicyPreview from "../pages/Admin/Policies/PolicyPreview";    
+import PolicyPreview from "../pages/Admin/Policies/PolicyPreview";
 import PolicyPage from "../pages/Policies/PolicyPage";
 import FinanceAuditLogs from "../pages/Admin/FinanceAuditLogs";
+
 // =====================================================
 // MANAGER
 // =====================================================
@@ -116,6 +121,7 @@ import ManagerMembers from "../pages/manager/Members";
 import ManagerProfile from "../pages/manager/Profile";
 import ManagerReferralTreePage from "../pages/manager/ReferralTreePage";
 import ManagerOrders from "../pages/manager/Orders";
+import ManagerWholesale from "../pages/manager/Wholesale";
 import ManagerProducts from "../pages/manager/Products";
 import Commissions from "../pages/manager/Commissions";
 import ManagerMemberDetails from "../pages/manager/MemberDetails";
@@ -132,7 +138,8 @@ import ManagerPackagingTeams
 import ManagerPackagingTeamOrders
   from "../pages/manager/ManagerPackagingTeamOrders";
 
-  import ManagerFinance from "../pages/manager/Finance";
+import ManagerFinance from "../pages/manager/Finance";
+
 // =====================================================
 // NOTIFICATIONS
 // =====================================================
@@ -197,9 +204,9 @@ const AppRoutes = () => {
         />
 
         <Route
-  path="/delete-account"
-  element={<DeleteAccount />}
-/>
+          path="/delete-account"
+          element={<DeleteAccount />}
+        />
 
         <Route
           path="/products"
@@ -221,10 +228,11 @@ const AppRoutes = () => {
           element={<Orders />}
         />
 
-<Route
-  path="/orders/:orderId"
-  element={<OrderDetails />}
-/>
+        <Route
+          path="/orders/:orderId"
+          element={<OrderDetails />}
+        />
+
         <Route
           path="/checkout"
           element={<Checkout />}
@@ -238,14 +246,14 @@ const AppRoutes = () => {
         />
 
         <Route
-  path="/policies"
-  element={<PolicyPage />}
-/>
+          path="/policies"
+          element={<PolicyPage />}
+        />
 
-<Route
-  path="/policies/:slug"
-  element={<PolicyPage />}
-/>
+        <Route
+          path="/policies/:slug"
+          element={<PolicyPage />}
+        />
 
       </Route>
 
@@ -317,6 +325,23 @@ const AppRoutes = () => {
       />
 
       {/* =================================================
+          WHOLESALER AREA
+      ================================================= */}
+
+      <Route
+        element={
+          <ProtectedRoute
+            allowedRoles={["WHOLESALER"]}
+          />
+        }
+      >
+        <Route
+          path="/wholesaler/dashboard"
+          element={<WholesalerDashboard />}
+        />
+      </Route>
+
+      {/* =================================================
           MEMBER AREA
       ================================================= */}
 
@@ -364,9 +389,10 @@ const AppRoutes = () => {
           />
 
           <Route
-  path="orders/:orderId"
-  element={<OrderDetails />}
-/>
+            path="orders/:orderId"
+            element={<OrderDetails />}
+          />
+
           <Route
             path="commission"
             element={<MemberCommission />}
@@ -401,10 +427,11 @@ const AppRoutes = () => {
             path="settings"
             element={<MemberSettings />}
           />
+
           <Route
-  path="delete-account"
-  element={<MemberSettings />}
-/>
+            path="delete-account"
+            element={<MemberSettings />}
+          />
 
           <Route
             path="cart"
@@ -473,39 +500,36 @@ const AppRoutes = () => {
             path="orders"
             element={<AdminOrders />}
           />
-<Route
-  path="categories"
-  element={<Categories />}
-/>
 
-<Route
-  path="policies"
-  element={<AdminPolicies />}
-/>
+          <Route
+            path="categories"
+            element={<Categories />}
+          />
 
-<Route
-  path="finance/audit-logs"
-  element={<FinanceAuditLogs />}
-/>
-        
-<Route
-  path="policies/:id/preview"
-  element={<PolicyPreview />}
-/>
-        
-{/* <Route
-  path="policies"
-  element={<AdminPolicies />}
-/> */}
+          <Route
+            path="policies"
+            element={<AdminPolicies />}
+          />
+
+          <Route
+            path="finance/audit-logs"
+            element={<FinanceAuditLogs />}
+          />
+
+          <Route
+            path="policies/:id/preview"
+            element={<PolicyPreview />}
+          />
+
           <Route
             path="products"
             element={<ProductList />}
           />
 
           <Route
-  path="policies/:id"
-  element={<EditPolicy />}
-/>
+            path="policies/:id"
+            element={<EditPolicy />}
+          />
 
           <Route
             path="products/add"
@@ -677,6 +701,11 @@ const AppRoutes = () => {
           />
 
           <Route
+            path="wholesale"
+            element={<ManagerWholesale />}
+          />
+
+          <Route
             path="products"
             element={<ManagerProducts />}
           />
@@ -697,9 +726,9 @@ const AppRoutes = () => {
           />
 
           <Route
-  path="finance"
-  element={<ManagerFinance />}
-/>
+            path="finance"
+            element={<ManagerFinance />}
+          />
 
           <Route
             path="referral-tree"

@@ -1,4 +1,5 @@
 const User = require("../models/user.model");
+const Wholesaler = require("../models/wholesaler.model");
 
 const ApiError = require("../utils/ApiError");
 
@@ -598,7 +599,7 @@ const register = async (payload) => {
 // =====================================================
 // LOGIN
 // COMMON LOGIN
-// USER + PACKAGING STAFF
+// USER + PACKAGING STAFF + WHOLESALER
 // =====================================================
 
 const login = async ({
@@ -926,6 +927,74 @@ const login = async ({
     }
 
 
+// =================================================
+    // 2B. CHECK WHOLESALER ACCOUNT
+    // =================================================
+    const cleanUsername = loginIdentifier.toLowerCase();
+
+    const wholesaler = await Wholesaler.findOne({
+      username: cleanUsername,
+    }).select("+password");
+
+    console.log("WHOLESALER LOGIN DEBUG ->", {
+      cleanUsername,
+      found: Boolean(wholesaler),
+      hasPassword: Boolean(wholesaler?.password),
+    });
+
+    if (wholesaler) {
+
+        if (!wholesaler.isActive) {
+            throw new ApiError(
+                403,
+                "Wholesale account is inactive"
+            );
+        }
+
+        const isMatch =
+            await wholesaler.comparePassword(
+                password
+            );
+
+        if (!isMatch) {
+            throw new ApiError(
+                401,
+                "Invalid credentials"
+            );
+        }
+
+        wholesaler.lastLoginAt = new Date();
+        await wholesaler.save();
+
+        const token =
+            generateToken({
+                _id: wholesaler._id,
+                id: wholesaler._id,
+                role: "WHOLESALER",
+                userId: wholesaler.wholesalerId,
+                wholesalerId: wholesaler._id,
+                username: wholesaler.username,
+            });
+
+        return {
+            success: true,
+            message: "Login successful",
+            token,
+            user: {
+                id: wholesaler._id,
+                _id: wholesaler._id,
+                wholesalerId: wholesaler.wholesalerId,
+                name: wholesaler.name,
+                username: wholesaler.username,
+                mobile: wholesaler.mobile,
+                role: "WHOLESALER",
+                isActive: wholesaler.isActive,
+                lastLoginAt: wholesaler.lastLoginAt,
+            },
+        };
+    }
+
+
     // =================================================
     // 3. NOTHING FOUND
     // =================================================
@@ -1198,10 +1267,6 @@ const sendMobileResetOtp = async ({
         );
 
 
-    // -------------------------------------------------
-    // SAVE OTP & CLEAR ANY OLD RESET TOKEN DIRECTLY BY ID
-    // -------------------------------------------------
-
     await userRepository.updateById(
         user._id,
         {
@@ -1221,10 +1286,6 @@ const sendMobileResetOtp = async ({
     );
 
 
-    // -------------------------------------------------
-    // SEND SMS VIA FAST2SMS (ROLLBACK OTP IF SMS FAILS)
-    // -------------------------------------------------
-
     try {
         await sendSmsOtp(
             cleanMobile,
@@ -1243,10 +1304,6 @@ const sendMobileResetOtp = async ({
         throw smsError;
     }
 
-
-    // -------------------------------------------------
-    // RESPONSE
-    // -------------------------------------------------
 
     return {
 
@@ -1351,10 +1408,6 @@ const verifyResetOtp = async ({
     }
 
 
-    // -------------------------------------------------
-    // GENERATE TEMPORARY RESET TOKEN
-    // -------------------------------------------------
-
     const resetToken =
         crypto
             .randomBytes(32)
@@ -1367,10 +1420,6 @@ const verifyResetOtp = async ({
             10 * 60 * 1000
         );
 
-
-    // -------------------------------------------------
-    // SAVE RESET TOKEN
-    // -------------------------------------------------
 
     await userRepository.updateById(
         user._id,
@@ -1437,10 +1486,6 @@ const resetPassword = async ({
             .trim();
 
 
-    // -------------------------------------------------
-    // MOBILE VALIDATION
-    // -------------------------------------------------
-
     if (
         !/^[6-9]\d{9}$/.test(
             cleanMobile
@@ -1453,10 +1498,6 @@ const resetPassword = async ({
     }
 
 
-    // -------------------------------------------------
-    // RESET TOKEN
-    // -------------------------------------------------
-
     if (!cleanResetToken) {
         throw new ApiError(
             400,
@@ -1464,10 +1505,6 @@ const resetPassword = async ({
         );
     }
 
-
-    // -------------------------------------------------
-    // PASSWORD
-    // -------------------------------------------------
 
     if (!password) {
         throw new ApiError(
@@ -1516,10 +1553,6 @@ const resetPassword = async ({
     }
 
 
-    // -------------------------------------------------
-    // CONFIRM PASSWORD
-    // -------------------------------------------------
-
     if (
         password !==
         confirmPassword
@@ -1530,10 +1563,6 @@ const resetPassword = async ({
         );
     }
 
-
-    // -------------------------------------------------
-    // FIND USER
-    // -------------------------------------------------
 
     const user =
         await User.findOne({
@@ -1553,10 +1582,6 @@ const resetPassword = async ({
     }
 
 
-    // -------------------------------------------------
-    // VERIFY RESET TOKEN
-    // -------------------------------------------------
-
     if (
         !user.passwordResetToken ||
         user.passwordResetToken !==
@@ -1569,10 +1594,6 @@ const resetPassword = async ({
     }
 
 
-    // -------------------------------------------------
-    // CHECK RESET TOKEN EXPIRY
-    // -------------------------------------------------
-
     if (
         !user.passwordResetExpires ||
         user.passwordResetExpires < new Date()
@@ -1584,21 +1605,12 @@ const resetPassword = async ({
     }
 
 
-    // -------------------------------------------------
-    // UPDATE PASSWORD
-    // (user.model.js pre-save hook hashes automatically)
-    // -------------------------------------------------
-
     user.password =
         password;
 
     user.passwordChangedAt =
         new Date();
 
-
-    // -------------------------------------------------
-    // CLEAR RESET AUTHORIZATION
-    // -------------------------------------------------
 
     user.passwordResetToken =
         undefined;

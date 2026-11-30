@@ -4,12 +4,19 @@ const ORDER_STATUSES = require("../constants/orderStatus");
 const orderSchema = new mongoose.Schema(
   {
     // =====================================================
-    // USER
+    // USER / WHOLESALER
     // =====================================================
 
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
+      default: null,
+      index: true,
+    },
+
+    wholesalerId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Wholesaler",
       default: null,
       index: true,
     },
@@ -20,14 +27,14 @@ const orderSchema = new mongoose.Schema(
 
     orderType: {
       type: String,
-      enum: ["GUEST", "MEMBER"],
+      enum: ["GUEST", "MEMBER", "WHOLESALE"],
       required: true,
       default: "MEMBER",
       index: true,
     },
 
     // =====================================================
-    // GUEST CUSTOMER INFORMATION
+    // CUSTOMER INFORMATION
     // =====================================================
 
     customerName: {
@@ -51,7 +58,31 @@ const orderSchema = new mongoose.Schema(
     },
 
     // =====================================================
-    // GUEST ORDER LINKING
+    // ORDER ITEMS & NOTES
+    // =====================================================
+
+    items: [
+      {
+        productId: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "Product",
+        },
+        productName: { type: String, trim: true, default: "" },
+        unit: { type: String, trim: true, default: "" },
+        quantity: { type: Number, default: 1, min: 1 },
+        price: { type: Number, default: 0, min: 0 },
+        total: { type: Number, default: 0, min: 0 },
+      },
+    ],
+
+    notes: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    // =====================================================
+    // GUEST ORDER LINKING & PAYMENT ACCESS
     // =====================================================
 
     membershipLinked: {
@@ -65,19 +96,12 @@ const orderSchema = new mongoose.Schema(
       default: null,
     },
 
-    // =====================================================
-    // GUEST PHONEPE PAYMENT ACCESS
-    // =====================================================
-
-    // Store only the hash of the guest payment token.
-    // Never store the original token in this field.
     guestPaymentTokenHash: {
       type: String,
       default: null,
       select: false,
     },
 
-    // Expiration time for guest payment access.
     guestPaymentTokenExpiresAt: {
       type: Date,
       default: null,
@@ -97,7 +121,7 @@ const orderSchema = new mongoose.Schema(
     },
 
     // =====================================================
-    // PRICING
+    // PRICING & WHOLESALE GST (CGST + SGST)
     // =====================================================
 
     subtotal: {
@@ -125,11 +149,63 @@ const orderSchema = new mongoose.Schema(
       min: 0,
     },
 
+    cgstRate: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    sgstRate: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    cgstAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    sgstAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    totalGst: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
     finalAmount: {
       type: Number,
       required: true,
       default: 0,
       min: 0,
+    },
+
+    // =====================================================
+    // CUSTOM INVOICE PDF (WHOLESALE)
+    // =====================================================
+
+    customBillUrl: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    customBillPath: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    customBillName: {
+      type: String,
+      trim: true,
+      default: "",
     },
 
     // =====================================================
@@ -187,12 +263,12 @@ const orderSchema = new mongoose.Schema(
     // ORDER STATUS
     // =====================================================
 
-status: {
-  type: String,
-  enum: ORDER_STATUSES,
-  default: "PLACED",
-  index: true,
-},
+    status: {
+      type: String,
+      enum: ORDER_STATUSES,
+      default: "PLACED",
+      index: true,
+    },
 
     // =====================================================
     // PAYMENT
@@ -200,15 +276,21 @@ status: {
 
     paymentMethod: {
       type: String,
-      enum: ["PHONEPE", "COD"],
+      enum: ["PHONEPE", "COD", "UPI_SCANNER"],
       default: "PHONEPE",
     },
 
     paymentStatus: {
       type: String,
-      enum: ["PENDING", "PAID", "FAILED", "REFUNDED"],
+      enum: ["PENDING", "VERIFICATION_PENDING", "PAID", "FAILED", "REFUNDED"],
       default: "PENDING",
       index: true,
+    },
+
+    paymentReference: {
+      type: String,
+      trim: true,
+      default: "",
     },
 
     // =====================================================
@@ -334,14 +416,7 @@ status: {
       default: "",
     },
   },
-  {
-    timestamps: true,
-  }
-);
-
-console.log(
-  "[Order Model] Loaded status enum:",
-  orderSchema.path("status").enumValues
+  { timestamps: true }
 );
 
 module.exports = mongoose.model("Order", orderSchema);
