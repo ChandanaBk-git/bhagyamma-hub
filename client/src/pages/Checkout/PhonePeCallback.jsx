@@ -78,20 +78,16 @@ const PhonePeCallback = () => {
       if (!merchantOrderId) {
         if (!isMounted) return;
         setStatus("FAILED");
-        setMessage(
-          "Payment was cancelled or no transaction reference was received. You can retry payment from your orders."
-        );
+        setMessage("Payment failed. Please try again later.");
         return;
       }
 
       try {
         let payload = {};
 
-        // 1. If checkout sessionToken is available, verify via /payment/phonepe/session/status
         if (sessionToken) {
           payload = await verifyPhonePePayment(merchantOrderId, sessionToken);
         } else {
-          // 2. Fallback for Retry Payments or Chrome external tab returns (no sessionToken)
           const res = await api.get(
             `/payment/phonepe/status/${encodeURIComponent(merchantOrderId)}`
           );
@@ -124,39 +120,15 @@ const PhonePeCallback = () => {
           redirectTimer = window.setTimeout(() => {
             navigate(getRedirectDestination(), { replace: true });
           }, 2200);
-        } else if (
-          paymentState === "FAILED" ||
-          paymentState === "DECLINED" ||
-          paymentState === "CANCELLED"
-        ) {
-          setStatus("FAILED");
-          setMessage(
-            payload?.message ||
-              "Payment failed or was cancelled. You can retry payment anytime from your orders."
-          );
         } else {
-          setStatus("PENDING");
-          setMessage(
-            payload?.message ||
-              "Payment was not completed yet. If you cancelled on PhonePe, you can click Pay Now on your order to retry."
-          );
+          setStatus("FAILED");
+          setMessage("Payment failed. Please try again later.");
         }
       } catch (err) {
         if (!isMounted) return;
         console.error("PhonePe callback verification error:", err);
-
-        const backendMsg = err?.response?.data?.message || "";
-        const isNotFound =
-          err?.response?.status === 404 ||
-          /not found/i.test(backendMsg);
-
         setStatus("FAILED");
-        setMessage(
-          isNotFound
-            ? "Payment was cancelled before completion. No amount was deducted—you can retry from your orders."
-            : backendMsg ||
-                "Could not confirm payment status. Please check your orders and retry if unpaid."
-        );
+        setMessage("Payment failed. Please try again later.");
       }
     };
 
@@ -210,8 +182,8 @@ const PhonePeCallback = () => {
             <Typography variant="h6" fontWeight={800}>
               {status === "CHECKING" && "Confirming PhonePe Payment"}
               {status === "PAID" && "Payment Successful"}
-              {status === "PENDING" && "Payment Incomplete"}
-              {status === "FAILED" && "Payment Cancelled or Failed"}
+              {status === "PENDING" && "Payment Processing"}
+              {status === "FAILED" && "Payment Failed"}
             </Typography>
 
             <Alert
