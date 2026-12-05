@@ -16,6 +16,7 @@ import {
 } from "@mui/icons-material";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import api from "../../api/axios";
+import { verifyPhonePePayment } from "../../services/payment.service";
 
 const getStoredUserRole = () => {
   try {
@@ -25,6 +26,15 @@ const getStoredUserRole = () => {
     return String(parsed?.role || "").trim().toUpperCase();
   } catch {
     return "";
+  }
+};
+
+const getStoredSession = () => {
+  try {
+    const raw = sessionStorage.getItem("bhagyamma_pending_checkout_session");
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
   }
 };
 
@@ -50,20 +60,44 @@ const PhonePeCallback = () => {
     let redirectTimer = null;
 
     const verifyPayment = async () => {
+      const savedSession = getStoredSession();
+
       const merchantOrderId =
         searchParams.get("merchantOrderId") ||
         searchParams.get("merchantTransactionId") ||
         searchParams.get("transactionId") ||
         searchParams.get("orderId") ||
+        savedSession?.merchantOrderId ||
         "";
 
-      try {
-        const query = merchantOrderId
-          ? `?merchantOrderId=${encodeURIComponent(merchantOrderId)}`
-          : "";
+      const sessionToken =
+        searchParams.get("sessionToken") ||
+        savedSession?.sessionToken ||
+        "";
 
-        const res = await api.get(`/payment/phonepe/status${query}`);
-        const payload = res?.data?.data || res?.data || {};
+      if (!merchantOrderId) {
+        if (!isMounted) return;
+        setStatus("FAILED");
+        setMessage(
+          "Payment was cancelled or no transaction reference was received. You can retry payment from your orders."
+        );
+        return;
+      }
+
+      try {
+        let payload = {};
+
+        // 1. If checkout sessionToken is available, verify via /payment/phonepe/session/status
+        if (sessionToken) {
+          payload = await verifyPhonePePayment(merchantOrderId, sessionToken);
+        } else {
+          // 2. Fallback for Retry Payments or Chrome external tab returns (no sessionToken)
+          const res = await api.get(
+            `/payment/phonepe/status/${encodeURIComponent(merchantOrderId)}`
+          );
+          payload = res?.data?.data || res?.data || {};
+        }
+
         const paymentState = String(
           payload?.paymentStatus || payload?.state || payload?.status || ""
         )
@@ -77,6 +111,9 @@ const PhonePeCallback = () => {
           paymentState === "COMPLETED" ||
           paymentState === "SUCCESS"
         ) {
+          sessionStorage.removeItem("bhagyamma_pending_checkout_session");
+          sessionStorage.removeItem("bhagyamma_pending_checkout");
+
           setStatus("PAID");
           setMessage(
             role === "WHOLESALER"
@@ -95,22 +132,30 @@ const PhonePeCallback = () => {
           setStatus("FAILED");
           setMessage(
             payload?.message ||
-              "Payment failed or was cancelled. You can retry payment from your dashboard."
+              "Payment failed or was cancelled. You can retry payment anytime from your orders."
           );
         } else {
           setStatus("PENDING");
           setMessage(
             payload?.message ||
-              "Payment is still being confirmed by PhonePe. Please check your dashboard in a moment."
+              "Payment was not completed yet. If you cancelled on PhonePe, you can click Pay Now on your order to retry."
           );
         }
       } catch (err) {
         if (!isMounted) return;
         console.error("PhonePe callback verification error:", err);
-        setStatus("PENDING");
+
+        const backendMsg = err?.response?.data?.message || "";
+        const isNotFound =
+          err?.response?.status === 404 ||
+          /not found/i.test(backendMsg);
+
+        setStatus("FAILED");
         setMessage(
-          err?.response?.data?.message ||
-            "Could not confirm payment status immediately. Please check your dashboard."
+          isNotFound
+            ? "Payment was cancelled before completion. No amount was deducted—you can retry from your orders."
+            : backendMsg ||
+                "Could not confirm payment status. Please check your orders and retry if unpaid."
         );
       }
     };
@@ -165,8 +210,8 @@ const PhonePeCallback = () => {
             <Typography variant="h6" fontWeight={800}>
               {status === "CHECKING" && "Confirming PhonePe Payment"}
               {status === "PAID" && "Payment Successful"}
-              {status === "PENDING" && "Payment Processing"}
-              {status === "FAILED" && "Payment Not Completed"}
+              {status === "PENDING" && "Payment Incomplete"}
+              {status === "FAILED" && "Payment Cancelled or Failed"}
             </Typography>
 
             <Alert
@@ -175,7 +220,7 @@ const PhonePeCallback = () => {
                   ? "success"
                   : status === "FAILED"
                   ? "error"
-                  : "info"
+                  : "warning"
               }
               sx={{ width: "100%", borderRadius: 2, textAlign: "left" }}
             >

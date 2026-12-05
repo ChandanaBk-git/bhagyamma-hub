@@ -1,54 +1,24 @@
 const express = require("express");
+const router = express.Router();
 
-const router =
-  express.Router();
+const phonePeController = require("../controllers/phonepe.controller");
+const authMiddleware = require("../middleware/auth.middleware");
 
-const paymentController =
-  require("../controllers/payment.controller");
+// Member & Guest Checkout Session Create
+router.post("/session/create", authMiddleware, phonePeController.createCheckoutSession);
+router.post("/guest/session/create", phonePeController.createGuestCheckoutSession);
 
-const authMiddleware =
-  require("../middlewares/auth.middleware");
+// Session Status Verification
+router.post("/session/status", phonePeController.verifyCheckoutSession);
 
-// =====================================================
-// AUTHENTICATED PAYMENT ROUTES
-// =====================================================
+// Retry Payment for Existing Member / Wholesale Order
+router.post("/orders/:orderId/retry", authMiddleware, phonePeController.retryOrderPayment);
 
-// Create / initiate payment
-router.post(
-  "/create",
-  authMiddleware,
-  paymentController.createPayment
-);
+// Public Callback Status Check (used when returning/cancelling from PhonePe)
+router.get("/status/:merchantOrderId", phonePeController.getPhonePeOrderStatus);
+router.get("/status", phonePeController.getPhonePeOrderStatus);
 
-// Verify payment
-router.post(
-  "/verify",
-  authMiddleware,
-  paymentController.verifyPayment
-);
-
-// Get payment status
-router.get(
-  "/status/:orderId",
-  authMiddleware,
-  paymentController.getPaymentStatus
-);
-
-// =====================================================
-// PHONEPE CALLBACK
-// =====================================================
-//
-// Do NOT add authMiddleware here if PhonePe calls
-// this endpoint directly.
-//
-// Make sure your actual PhonePe integration verifies
-// the callback signature before trusting its contents.
-//
-// =====================================================
-
-router.post(
-  "/callback",
-  paymentController.phonePeCallback
-);
+// Server-to-Server Webhook
+router.post("/callback", phonePeController.handlePhonePeCallback);
 
 module.exports = router;
