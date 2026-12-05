@@ -1,4 +1,3 @@
-
 import {
   Alert,
   Box,
@@ -32,12 +31,9 @@ import { useCart } from "../../context/CartContext";
 import useAuth from "../../hooks/useAuth";
 
 import {
-  createOrder,
-} from "../../services/order.service";
-
-import {
   createPhonePePayment,
   createGuestPhonePePayment,
+  openPhonePeCheckout,
 } from "../../services/payment.service";
 
 
@@ -265,7 +261,6 @@ const Checkout = () => {
   const {
     cart,
     loading: cartLoading,
-    clearAll,
   } = useCart();
 
 
@@ -530,10 +525,7 @@ const Checkout = () => {
     return "";
   };
 
-  /* =======================================================
-     CREATE PHONEPE CHECKOUT SESSION
-     NO ORDER IS CREATED BEFORE PAYMENT VERIFICATION
-  ======================================================= */
+
   /* =======================================================
      CREATE PHONEPE CHECKOUT SESSION
      NO ORDER IS CREATED BEFORE PAYMENT VERIFICATION
@@ -653,7 +645,7 @@ const Checkout = () => {
 
       if (
         !redirectUrl ||
-        !/^https:\/\//i.test(redirectUrl)
+        !/^(https:\/\/|intent:\/\/|upi:\/\/|phonepe:\/\/)/i.test(redirectUrl)
       ) {
         throw new Error(
           "PhonePe did not return a valid secure payment URL."
@@ -669,7 +661,7 @@ const Checkout = () => {
         })
       );
 
-      window.location.assign(redirectUrl);
+      openPhonePeCheckout(redirectUrl);
     } catch (err) {
       console.error(
         "PHONEPE CHECKOUT SESSION ERROR:",
@@ -692,17 +684,7 @@ const Checkout = () => {
     }
   };
 
-//   // const data = response?.data?.data ?? response?.data;
 
-// sessionStorage.setItem(
-//   "bhagyamma_pending_checkout_session",
-//   JSON.stringify({
-//     merchantOrderId: data.merchantOrderId,
-//     sessionToken: data.sessionToken,
-//   })
-// );
-
-// window.location.assign(data.redirectUrl);
   /* =======================================================
      BACK TO CART
   ======================================================= */

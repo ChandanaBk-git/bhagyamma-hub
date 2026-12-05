@@ -28,7 +28,10 @@ import {
   getGuestOrdersByMobile,
 } from "../../services/order.service";
 
-import { retryPhonePePayment } from "../../services/payment.service";
+import {
+  retryPhonePePayment,
+  openPhonePeCheckout,
+} from "../../services/payment.service";
 
 const Orders = () => {
   const navigate = useNavigate();
@@ -175,7 +178,7 @@ const Orders = () => {
         throw new Error("PhonePe checkout URL was not returned.");
       }
 
-      window.location.href = payment.redirectUrl;
+      openPhonePeCheckout(payment.redirectUrl);
     } catch (err) {
       setPaymentErrors((previous) => ({
         ...previous,

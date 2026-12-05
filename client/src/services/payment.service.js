@@ -1,5 +1,37 @@
-
 import api from "../api";
+
+// =====================================================
+// ANDROID & PHONEPE DEEP-LINK REDIRECT HELPER
+// =====================================================
+
+export const isAndroidDevice = () =>
+  typeof navigator !== "undefined" && /android/i.test(navigator.userAgent || "");
+
+export const openPhonePeCheckout = (redirectUrl) => {
+  if (!redirectUrl) {
+    throw new Error("PhonePe checkout URL was not returned.");
+  }
+
+  const cleanUrl = String(redirectUrl).trim();
+
+  // Direct UPI / PhonePe intent schemes
+  if (
+    cleanUrl.startsWith("intent://") ||
+    cleanUrl.startsWith("upi://") ||
+    cleanUrl.startsWith("phonepe://")
+  ) {
+    window.location.href = cleanUrl;
+    return;
+  }
+
+  // On Android (TWA / Chrome / WebView), top-level assign triggers PhonePe App Links
+  if (isAndroidDevice()) {
+    window.location.assign(cleanUrl);
+    return;
+  }
+
+  window.location.href = cleanUrl;
+};
 
 // =====================================================
 // MEMBER - CREATE PHONEPE CHECKOUT SESSION
@@ -39,7 +71,8 @@ export const createPhonePePayment = async (checkoutData) => {
 };
 
 // =====================================================
-// RETRY PHONEPE PAYMENT FOR AN EXISTING MEMBER ORDER
+// RETRY PHONEPE PAYMENT FOR AN EXISTING ORDER
+// (Works for Member & Wholesale Orders)
 // =====================================================
 
 export const retryPhonePePayment = async (orderId) => {
@@ -69,6 +102,7 @@ export const retryPhonePePayment = async (orderId) => {
     throw error;
   }
 };
+
 // =====================================================
 // MEMBER - VERIFY PHONEPE CHECKOUT SESSION
 // =====================================================

@@ -40,7 +40,10 @@ import {
   getGuestOrdersByMobile,
 } from "../../services/order.service";
 
-import { retryPhonePePayment } from "../../services/payment.service";
+import {
+  retryPhonePePayment,
+  openPhonePeCheckout,
+} from "../../services/payment.service";
 
 const REFRESH_INTERVAL_MS = 15000;
 
@@ -243,7 +246,7 @@ const OrderDetails = () => {
       if (!payment?.redirectUrl) {
         throw new Error("PhonePe checkout URL was not returned.");
       }
-      window.location.href = payment.redirectUrl;
+      openPhonePeCheckout(payment.redirectUrl);
     } catch (error) {
       setPaymentRetryError(
         error?.response?.data?.message ||

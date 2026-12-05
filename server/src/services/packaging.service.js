@@ -8,6 +8,7 @@ const Order = require("../models/order.model");
 const OrderItem = require("../models/orderItem.model");
 const ApiError = require("../utils/ApiError");
 const { createOrderBillPdf } = require("../utils/orderBillPdf");
+const { getWholesaleInvoicePdf } = require("./invoice.service");
 
 const signPackagingToken = (staff) => {
   return jwt.sign(
@@ -349,6 +350,21 @@ const getOrderBillPdf = async (orderId, staffId) => {
           `Bhagyamma-Hub-${order.orderNumber || order._id}-Bill.pdf`,
         pdfBuffer,
       };
+    }
+  }
+
+  // Wholesale orders get the GST tax invoice (Bhagyamma Enterprises format)
+  if (order.orderType === "WHOLESALE") {
+    try {
+      const invoice = await getWholesaleInvoicePdf(order._id);
+      return {
+        orderNumber: order.orderNumber,
+        fileName: invoice.fileName,
+        pdfBuffer: invoice.pdfBuffer,
+      };
+    } catch (err) {
+      // Never block packaging: fall through to the original order bill below.
+      console.error("GST invoice failed, using standard bill:", err.message);
     }
   }
 

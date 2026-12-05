@@ -187,6 +187,48 @@ const orderSchema = new mongoose.Schema(
     },
 
     // =====================================================
+    // GST TAX INVOICE (WHOLESALE) - snapshot printed on the invoice
+    // =====================================================
+
+    invoiceNumber: {
+      type: String,
+      trim: true,
+      unique: true,
+      sparse: true,
+      default: undefined,
+    },
+
+    invoiceDate: {
+      type: Date,
+      default: null,
+    },
+
+    buyerName: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    buyerGstin: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      default: "",
+    },
+
+    buyerAddress: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    carrier: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    // =====================================================
     // CUSTOM INVOICE PDF (WHOLESALE)
     // =====================================================
 

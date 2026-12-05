@@ -21,7 +21,7 @@ import {
   Typography,
 } from "@mui/material";
 
-import { CheckCircle, Visibility } from "@mui/icons-material";
+import { CheckCircle, Download, Visibility } from "@mui/icons-material";
 
 import {
   getAdminOrders,
@@ -33,6 +33,8 @@ import {
   assignPackagingOrder,
   getPackagingStaff,
 } from "../../api/packaging.api";
+
+import { downloadWholesaleInvoice } from "../../services/invoice.service";
 
 const ORDER_STATUSES = [
   "PLACED",
@@ -69,6 +71,17 @@ const AdminOrders = () => {
     loadOrders();
     loadPackagingStaff();
   }, []);
+
+  const handleDownloadInvoice = async (order) => {
+    try {
+      await downloadWholesaleInvoice(
+        order._id,
+        order.invoiceNumber || order.orderNumber
+      );
+    } catch (err) {
+      setError("Unable to download the GST invoice. Please try again.");
+    }
+  };
 
   const loadOrders = async () => {
     try {
@@ -566,6 +579,26 @@ const AdminOrders = () => {
                     View Details
                   </Button>
 
+                  {order.orderType === "WHOLESALE" && (
+                    <Button
+                      variant="outlined"
+                      startIcon={<Download sx={{ fontSize: 17 }} />}
+                      onClick={() => handleDownloadInvoice(order)}
+                      sx={{
+                        flex: 1,
+                        minHeight: 36,
+                        borderRadius: "9px",
+                        borderColor: "#A5D6A7",
+                        color: "#2E7D32",
+                        textTransform: "none",
+                        fontSize: { xs: "12px", sm: "13px" },
+                        fontWeight: 600,
+                      }}
+                    >
+                      GST Invoice
+                    </Button>
+                  )}
+
                   <Button
                     variant="contained"
                     onClick={() => openAssignDialog(order)}
@@ -660,6 +693,29 @@ const AdminOrders = () => {
                 <Typography sx={{ fontSize: { xs: "13px", sm: "14px" } }}>
                   Order Type: {selectedOrder.orderType || "-"}
                 </Typography>
+
+                {selectedOrder.orderType === "WHOLESALE" && (
+                  <>
+                    {selectedOrder.invoiceNumber && (
+                      <Typography sx={{ fontSize: { xs: "13px", sm: "14px" } }}>
+                        Invoice No: <strong>{selectedOrder.invoiceNumber}</strong>
+                      </Typography>
+                    )}
+
+                    <Button
+                      variant="outlined"
+                      color="success"
+                      startIcon={<Download />}
+                      onClick={() => handleDownloadInvoice(selectedOrder)}
+                      sx={{
+                        width: { xs: "100%", sm: "fit-content" },
+                        textTransform: "none",
+                      }}
+                    >
+                      Download GST Invoice
+                    </Button>
+                  </>
+                )}
 
                 <Typography sx={{ fontSize: { xs: "13px", sm: "14px" } }}>
                   Date: {formatDate(selectedOrder.createdAt || selectedOrder.placedAt)}

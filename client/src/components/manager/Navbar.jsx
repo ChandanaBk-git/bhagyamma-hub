@@ -23,6 +23,7 @@ const TopNavbar = ({
   collapsed,
   handleCollapse,
   handleDrawerToggle,
+  onMenuClick,
   isMobile,
 }) => {
   const theme = useTheme();
@@ -232,10 +233,12 @@ const TopNavbar = ({
             <IconButton
               color="inherit"
               onClick={() => {
-                if (isMobile) {
+                if (isMobile && handleDrawerToggle) {
                   handleDrawerToggle();
-                } else {
+                } else if (handleCollapse) {
                   handleCollapse();
+                } else if (onMenuClick) {
+                  onMenuClick();
                 }
               }}
               sx={{

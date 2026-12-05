@@ -27,6 +27,17 @@ const wholesalerSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    gstin: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      default: "",
+    },
+    address: {
+      type: String,
+      trim: true,
+      default: "",
+    },
     password: {
       type: String,
       required: true,
