@@ -85,7 +85,6 @@ const Contact = () => {
         </Typography>
 
         <Grid container spacing={3}>
-          {/* LEFT: CONTACT DETAILS */}
           <Grid size={{ xs: 12, md: 5 }}>
             <Card
               variant="outlined"
@@ -149,7 +148,6 @@ const Contact = () => {
             </Card>
           </Grid>
 
-          {/* RIGHT: DIRECT EMAIL FORM */}
           <Grid size={{ xs: 12, md: 7 }}>
             <Card
               variant="outlined"

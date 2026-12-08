@@ -95,7 +95,7 @@ router.post("/", async (req, res) => {
       });
     }
 
-    // 2. Local SMTP Fallback (with 10s socket timeout so it never hangs)
+    // 2. Local SMTP Fallback
     const smtpUser = process.env.EMAIL_USER || process.env.GMAIL_USER;
     const smtpPass = process.env.EMAIL_PASS || process.env.GMAIL_APP_PASSWORD;
 
