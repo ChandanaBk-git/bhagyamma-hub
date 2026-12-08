@@ -8,6 +8,7 @@ import {
   ListItemText,
   Divider,
 } from "@mui/material";
+
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import PeopleIcon from "@mui/icons-material/People";
 import ShoppingBagIcon from "@mui/icons-material/ShoppingBag";
@@ -38,7 +39,7 @@ const menuItems = [
   { title: "Finance", icon: <AccountBalanceIcon />, path: "/manager/finance" },
 ];
 
-const Sidebar = () => {
+const Sidebar = ({ onNavigate }) => {
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -48,75 +49,204 @@ const Sidebar = () => {
     sessionStorage.removeItem("user");
 
     window.dispatchEvent(new Event("auth-logout"));
-    navigate("/login");
+    navigate("/login", { replace: true });
   };
 
   return (
     <Box
       sx={{
-        width: { xs: "100%", md: 260 },
-        minHeight: "100vh",
-        bgcolor: "#1B5E20",
+        width: { xs: "100%", md: 240 },
+        maxWidth: "100%",
+        height: "100dvh",
+        maxHeight: "100dvh",
+        bgcolor: "#0F172A",
         color: "#FFFFFF",
         display: "flex",
         flexDirection: "column",
-        justifyContent: "space-between",
+        overflow: "hidden",
+        boxSizing: "border-box",
+        flexShrink: 0,
       }}
     >
-      <Box>
-        <Box sx={{ p: 2.5 }}>
-          <Typography variant="h6" fontWeight={800}>
-            Bhagyamma Hub
-          </Typography>
-          <Typography variant="caption" sx={{ opacity: 0.85 }}>
-            Manager Panel
-          </Typography>
-        </Box>
+      {/* BRAND HEADER */}
+      <Box
+        sx={{
+          minHeight: { xs: 68, md: 78 },
+          width: "100%",
+          px: { xs: 1, md: 2 },
+          pr: { xs: 4.5, md: 2 },
+          py: { xs: 1.25, md: 1.75 },
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          alignItems: { xs: "flex-start", md: "center" },
+          textAlign: { xs: "left", md: "center" },
+          boxSizing: "border-box",
+          flexShrink: 0,
+        }}
+      >
+        <Typography
+          sx={{
+            width: "100%",
+            fontSize: { xs: "12.5px", sm: "14px", md: "17px" },
+            lineHeight: 1.2,
+            fontWeight: 800,
+            color: "#FFFFFF",
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+          }}
+        >
+          Bhagyamma Hub
+        </Typography>
 
-        <Divider sx={{ borderColor: "rgba(255,255,255,0.15)" }} />
-
-        <List sx={{ px: 1, py: 1.5 }}>
-          {menuItems.map((item) => (
-            <ListItemButton
-              key={item.path}
-              component={NavLink}
-              to={item.path}
-              sx={{
-                borderRadius: 1.5,
-                mb: 0.5,
-                color: "#FFFFFF",
-                "&.active": {
-                  bgcolor: "rgba(255,255,255,0.18)",
-                  fontWeight: 700,
-                },
-                "&:hover": {
-                  bgcolor: "rgba(255,255,255,0.12)",
-                },
-              }}
-            >
-              <ListItemIcon sx={{ color: "#FFFFFF", minWidth: 38 }}>
-                {item.icon}
-              </ListItemIcon>
-              <ListItemText primary={item.title} />
-            </ListItemButton>
-          ))}
-        </List>
+        <Typography
+          sx={{
+            mt: 0.25,
+            fontSize: { xs: "9.5px", sm: "10.5px", md: "11.5px" },
+            lineHeight: 1.2,
+            color: "rgba(255,255,255,0.68)",
+            whiteSpace: "nowrap",
+          }}
+        >
+          Manager Panel
+        </Typography>
       </Box>
 
-      <Box sx={{ p: 1.5 }}>
-        <Divider sx={{ borderColor: "rgba(255,255,255,0.15)", mb: 1 }} />
+      <Divider sx={{ borderColor: "#334155", flexShrink: 0 }} />
+
+      {/* SCROLLABLE NAVIGATION */}
+      <List
+        disablePadding
+        sx={{
+          flex: 1,
+          minHeight: 0,
+          overflowY: "auto",
+          overflowX: "hidden",
+          px: { xs: 0.6, md: 1 },
+          py: { xs: 0.75, md: 1 },
+          "&::-webkit-scrollbar": { width: 3 },
+          "&::-webkit-scrollbar-thumb": { bgcolor: "#334155", borderRadius: 3 },
+          "&::-webkit-scrollbar-track": { bgcolor: "transparent" },
+        }}
+      >
+        {menuItems.map((item) => (
+          <ListItemButton
+            key={item.path}
+            component={NavLink}
+            to={item.path}
+            end={item.path === "/"}
+            onClick={() => {
+              if (onNavigate) onNavigate();
+            }}
+            sx={{
+              width: "100%",
+              minWidth: 0,
+              minHeight: { xs: 35, md: 38 },
+              mb: 0.35,
+              px: { xs: 0.75, md: 1.25 },
+              py: 0.35,
+              borderRadius: 1.5,
+              color: "#E2E8F0",
+              boxSizing: "border-box",
+              overflow: "hidden",
+              transition: "background-color 0.2s ease",
+              "&.active": {
+                bgcolor: "#2563EB",
+                color: "#FFFFFF",
+              },
+              "&:hover": {
+                bgcolor: "rgba(37,99,235,0.65)",
+                color: "#FFFFFF",
+              },
+            }}
+          >
+            <ListItemIcon
+              sx={{
+                minWidth: { xs: 24, md: 32 },
+                width: { xs: 24, md: 32 },
+                mr: { xs: 0.5, md: 0.75 },
+                color: "inherit",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+                "& svg": { fontSize: { xs: 16.5, md: 18.5 } },
+              }}
+            >
+              {item.icon}
+            </ListItemIcon>
+
+            <ListItemText
+              primary={item.title}
+              sx={{ minWidth: 0, m: 0, overflow: "hidden" }}
+              primaryTypographyProps={{
+                fontSize: { xs: "10.5px", sm: "11.5px", md: "13px" },
+                fontWeight: 500,
+                lineHeight: 1.2,
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
+            />
+          </ListItemButton>
+        ))}
+      </List>
+
+      {/* PINNED LOGOUT FOOTER */}
+      <Box
+        sx={{
+          p: { xs: 0.75, md: 1 },
+          borderTop: "1px solid #334155",
+          bgcolor: "#0F172A",
+          flexShrink: 0,
+        }}
+      >
         <ListItemButton
           onClick={handleLogout}
           sx={{
+            width: "100%",
+            minWidth: 0,
+            minHeight: { xs: 36, md: 40 },
+            px: { xs: 0.75, md: 1.25 },
+            py: 0.4,
             borderRadius: 1.5,
-            color: "#FFCDD2",
-            "&:hover": { bgcolor: "rgba(255,255,255,0.1)" },
+            bgcolor: "#DC2626",
+            color: "#FFFFFF",
+            overflow: "hidden",
+            boxSizing: "border-box",
+            "&:hover": { bgcolor: "#B91C1C" },
           }}
         >
-          <ListItemIcon sx={{ color: "#FFCDD2", minWidth: 38 }}>
+          <ListItemIcon
+            sx={{
+              minWidth: { xs: 24, md: 32 },
+              width: { xs: 24, md: 32 },
+              mr: { xs: 0.5, md: 0.75 },
+              color: "#FFFFFF",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexShrink: 0,
+              "& svg": { fontSize: { xs: 16.5, md: 18.5 } },
+            }}
+          >
             <LogoutIcon />
           </ListItemIcon>
-          <ListItemText primary="Logout" />
+
+          <ListItemText
+            primary="Logout"
+            sx={{ minWidth: 0, m: 0, overflow: "hidden" }}
+            primaryTypographyProps={{
+              fontSize: { xs: "11px", sm: "11.5px", md: "13px" },
+              fontWeight: 700,
+              color: "#FFFFFF",
+              lineHeight: 1.2,
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+            }}
+          />
         </ListItemButton>
       </Box>
     </Box>
