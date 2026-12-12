@@ -8,6 +8,8 @@ import {
   Container,
   Divider,
   Grid,
+  InputAdornment,
+  MenuItem,
   Stack,
   TextField,
   Typography,
@@ -15,13 +17,17 @@ import {
 
 import {
   ArrowBack,
+  CheckCircleOutline,
   LockOutlined,
+  PlaceOutlined,
   ShoppingBagOutlined,
 } from "@mui/icons-material";
 
 import {
+  useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -131,6 +137,12 @@ const getQuantity = (item) => {
         1
     )
   );
+};
+
+
+const isValidEmailWithExtension = (email) => {
+  const trimmed = String(email || "").trim();
+  return /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(trimmed);
 };
 
 
@@ -369,10 +381,25 @@ const Checkout = () => {
     mobile: "",
     email: "",
     address: "",
+    place: "",
     city: "",
+    district: "",
     state: "Karnataka",
     pincode: "",
   });
+
+
+  /* =======================================================
+     PINCODE LOCATION STATES
+  ======================================================= */
+
+  const [placesList, setPlacesList] = useState([]);
+  const [pincodeLoading, setPincodeLoading] = useState(false);
+  const [pincodeStatus, setPincodeStatus] = useState({
+    valid: false,
+    message: "",
+  });
+  const lastFetchedPincodeRef = useRef("");
 
 
   /* =======================================================
@@ -383,6 +410,115 @@ const Checkout = () => {
   const [placingOrder, setPlacingOrder] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+
+  /* =======================================================
+     FETCH EXACT PLACE, CITY & DISTRICT FROM 6-DIGIT PINCODE
+  ======================================================= */
+
+  const lookupPincode = useCallback(async (rawPincode) => {
+    const cleanPin = String(rawPincode || "")
+      .replace(/\D/g, "")
+      .slice(0, 6);
+
+    if (cleanPin.length !== 6) {
+      setPlacesList([]);
+      setPincodeStatus({ valid: false, message: "" });
+      lastFetchedPincodeRef.current = "";
+      return;
+    }
+
+    if (!/^[1-9][0-9]{5}$/.test(cleanPin)) {
+      setPlacesList([]);
+      setPincodeStatus({
+        valid: false,
+        message: "Please enter a valid 6-digit Indian pincode.",
+      });
+      return;
+    }
+
+    if (lastFetchedPincodeRef.current === cleanPin) {
+      return;
+    }
+
+    try {
+      setPincodeLoading(true);
+      setPincodeStatus({ valid: false, message: "" });
+
+      const response = await fetch(
+        `https://api.postalpincode.in/pincode/${cleanPin}`
+      );
+      const data = await response.json();
+      const result = Array.isArray(data) ? data[0] : null;
+
+      if (
+        result?.Status === "Success" &&
+        Array.isArray(result.PostOffice) &&
+        result.PostOffice.length > 0
+      ) {
+        const seen = new Set();
+        const uniquePlaces = [];
+
+        result.PostOffice.forEach((entry) => {
+          const placeName = String(entry?.Name || "").trim();
+          if (!placeName || seen.has(placeName.toLowerCase())) return;
+          seen.add(placeName.toLowerCase());
+
+          uniquePlaces.push({
+            place: placeName,
+            city: String(
+              entry?.Block || entry?.Taluk || entry?.Division || entry?.District || ""
+            ).trim(),
+            district: String(entry?.District || "").trim(),
+            state: String(entry?.State || "Karnataka").trim(),
+          });
+        });
+
+        const primary = uniquePlaces[0];
+
+        lastFetchedPincodeRef.current = cleanPin;
+        setPlacesList(uniquePlaces);
+        setPincodeStatus({
+          valid: true,
+          message: [primary.place, primary.city, primary.district, primary.state]
+            .filter(Boolean)
+            .join(", "),
+        });
+
+        setForm((previous) => {
+          const existingMatch = uniquePlaces.find(
+            (item) => item.place === previous.place
+          );
+          const chosen = existingMatch || primary;
+
+          return {
+            ...previous,
+            place: chosen.place,
+            city: chosen.city || previous.city,
+            district: chosen.district || previous.district,
+            state: chosen.state || previous.state,
+          };
+        });
+      } else {
+        lastFetchedPincodeRef.current = "";
+        setPlacesList([]);
+        setPincodeStatus({
+          valid: false,
+          message: "Pincode not found. Please enter a valid 6-digit Indian pincode.",
+        });
+      }
+    } catch (lookupErr) {
+      console.error("PINCODE LOOKUP ERROR:", lookupErr);
+      lastFetchedPincodeRef.current = "";
+      setPlacesList([]);
+      setPincodeStatus({
+        valid: false,
+        message: "Unable to verify pincode location. Check your internet connection.",
+      });
+    } finally {
+      setPincodeLoading(false);
+    }
+  }, []);
 
 
   /* =======================================================
@@ -397,6 +533,14 @@ const Checkout = () => {
             sessionStorage.getItem("user") ||
             "{}"
         );
+
+        const initialPincode = String(
+          savedUser?.pincode ||
+            savedUser?.pinCode ||
+            ""
+        )
+          .replace(/\D/g, "")
+          .slice(0, 6);
 
         setForm((previous) => ({
           ...previous,
@@ -420,19 +564,32 @@ const Checkout = () => {
             savedUser?.address ||
             previous.address,
 
+          place:
+            savedUser?.place ||
+            savedUser?.area ||
+            previous.place,
+
           city:
             savedUser?.city ||
             previous.city,
+
+          district:
+            savedUser?.district ||
+            savedUser?.city ||
+            previous.district,
 
           state:
             savedUser?.state ||
             "Karnataka",
 
           pincode:
-            savedUser?.pincode ||
-            savedUser?.pinCode ||
+            initialPincode ||
             previous.pincode,
         }));
+
+        if (initialPincode.length === 6) {
+          lookupPincode(initialPincode);
+        }
       } catch (err) {
         console.log(
           "USER DETAILS LOAD ERROR:",
@@ -444,7 +601,7 @@ const Checkout = () => {
     };
 
     loadUser();
-  }, []);
+  }, [lookupPincode]);
 
 
   /* =======================================================
@@ -469,6 +626,50 @@ const Checkout = () => {
       newValue = value
         .replace(/\D/g, "")
         .slice(0, 6);
+
+      if (newValue.length === 6) {
+        lookupPincode(newValue);
+      } else {
+        lastFetchedPincodeRef.current = "";
+        setPlacesList([]);
+        setPincodeStatus({ valid: false, message: "" });
+        setForm((previous) => ({
+          ...previous,
+          pincode: newValue,
+          place: "",
+          city: "",
+          district: "",
+        }));
+        setError("");
+        return;
+      }
+    }
+
+    if (name === "place") {
+      const selectedPlace = placesList.find((item) => item.place === value);
+      if (selectedPlace) {
+        setPincodeStatus({
+          valid: true,
+          message: [
+            selectedPlace.place,
+            selectedPlace.city,
+            selectedPlace.district,
+            selectedPlace.state,
+          ]
+            .filter(Boolean)
+            .join(", "),
+        });
+
+        setForm((previous) => ({
+          ...previous,
+          place: selectedPlace.place,
+          city: selectedPlace.city || previous.city,
+          district: selectedPlace.district || previous.district,
+          state: selectedPlace.state || previous.state,
+        }));
+        setError("");
+        return;
+      }
     }
 
     setForm((previous) => ({
@@ -501,6 +702,36 @@ const Checkout = () => {
       return "Please enter a valid 10-digit mobile number.";
     }
 
+    const email = form.email.trim();
+    if (!email) {
+      return "Please enter your email address.";
+    }
+
+    if (!isValidEmailWithExtension(email)) {
+      return "Please enter a valid email address with extension (e.g. name@gmail.com).";
+    }
+
+    const pincode = form.pincode.replace(
+      /\D/g,
+      ""
+    );
+
+    if (pincode.length !== 6 || !/^[1-9][0-9]{5}$/.test(pincode)) {
+      return "Please enter a valid 6-digit Indian pincode.";
+    }
+
+    if (pincodeLoading) {
+      return "Please wait while we verify your 6-digit pincode location.";
+    }
+
+    if (!pincodeStatus.valid || placesList.length === 0) {
+      return "Please enter a valid 6-digit pincode so we can verify your exact place.";
+    }
+
+    if (!form.place.trim()) {
+      return "Please select your place.";
+    }
+
     if (!form.address.trim()) {
       return "Please enter your delivery address.";
     }
@@ -509,17 +740,12 @@ const Checkout = () => {
       return "Please enter your city.";
     }
 
-    if (!form.state.trim()) {
-      return "Please enter your state.";
+    if (!form.district.trim()) {
+      return "Please enter your district.";
     }
 
-    const pincode = form.pincode.replace(
-      /\D/g,
-      ""
-    );
-
-    if (pincode.length !== 6) {
-      return "Please enter a valid 6-digit pincode.";
+    if (!form.state.trim()) {
+      return "Please enter your state.";
     }
 
     return "";
@@ -564,8 +790,15 @@ const Checkout = () => {
       const customerName = form.name.trim();
       const customerMobile = form.mobile.replace(/\D/g, "");
       const customerEmail = form.email.trim().toLowerCase();
-      const customerAddress = form.address.trim();
+      const exactPlace = form.place.trim();
+      const rawAddress = form.address.trim();
+      const customerAddress =
+        exactPlace &&
+        !rawAddress.toLowerCase().includes(exactPlace.toLowerCase())
+          ? `${rawAddress}, ${exactPlace}`
+          : rawAddress;
       const customerCity = form.city.trim();
+      const customerDistrict = form.district.trim();
       const customerState = form.state.trim();
       const customerPincode = form.pincode.replace(/\D/g, "");
 
@@ -579,15 +812,22 @@ const Checkout = () => {
         customerEmail,
 
         address: customerAddress,
+        place: exactPlace,
+        area: exactPlace,
         city: customerCity,
+        district: customerDistrict,
         state: customerState,
         pincode: customerPincode,
 
         deliveryDetails: {
           name: customerName,
           mobile: customerMobile,
+          email: customerEmail,
           address: customerAddress,
+          place: exactPlace,
+          area: exactPlace,
           city: customerCity,
+          district: customerDistrict,
           state: customerState,
           pincode: customerPincode,
         },
@@ -1045,14 +1285,141 @@ const Checkout = () => {
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   fullWidth
+                  required
+                  type="email"
                   label="Email Address"
                   name="email"
                   value={form.email}
                   onChange={handleChange}
+                  error={
+                    Boolean(form.email.trim()) &&
+                    !isValidEmailWithExtension(form.email)
+                  }
+                  helperText={
+                    Boolean(form.email.trim()) &&
+                    !isValidEmailWithExtension(form.email)
+                      ? "Enter valid email with domain (e.g. name@gmail.com)"
+                      : ""
+                  }
+                  FormHelperTextProps={{
+                    sx: { fontSize: "0.56rem", mx: 0, mt: 0.2 },
+                  }}
                   size="small"
                   sx={compactFieldSx}
                 />
               </Grid>
+
+
+              {/* PINCODE */}
+
+              <Grid size={{ xs: 12, sm: 4 }}>
+                <TextField
+                  fullWidth
+                  required
+                  label="Pincode (6 digits)"
+                  name="pincode"
+                  value={form.pincode}
+                  onChange={handleChange}
+                  inputProps={{
+                    maxLength: 6,
+                    inputMode: "numeric",
+                  }}
+                  error={
+                    form.pincode.length === 6 &&
+                    !pincodeLoading &&
+                    !pincodeStatus.valid
+                  }
+                  InputProps={{
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        {pincodeLoading ? (
+                          <CircularProgress size={14} color="success" />
+                        ) : pincodeStatus.valid ? (
+                          <CheckCircleOutline
+                            sx={{ fontSize: 16, color: "#2E7D32" }}
+                          />
+                        ) : null}
+                      </InputAdornment>
+                    ),
+                  }}
+                  size="small"
+                  sx={compactFieldSx}
+                />
+              </Grid>
+
+
+              {/* PLACE (JUST THE PLACE NAME) */}
+
+              <Grid size={{ xs: 12, sm: 8 }}>
+                <TextField
+                  select
+                  fullWidth
+                  required
+                  label="Place"
+                  name="place"
+                  value={form.place}
+                  onChange={handleChange}
+                  disabled={placesList.length === 0}
+                  size="small"
+                  sx={compactFieldSx}
+                >
+                  {placesList.length === 0 ? (
+                    <MenuItem value="" sx={{ fontSize: "0.68rem" }}>
+                      Enter 6-digit pincode first
+                    </MenuItem>
+                  ) : (
+                    placesList.map((item, idx) => (
+                      <MenuItem
+                        key={`${item.place}-${idx}`}
+                        value={item.place}
+                        sx={{ fontSize: "0.68rem" }}
+                      >
+                        {item.place}
+                      </MenuItem>
+                    ))
+                  )}
+                </TextField>
+              </Grid>
+
+
+              {/* VERIFIED LOCATION BANNER */}
+
+              {pincodeStatus.message && (
+                <Grid size={{ xs: 12 }}>
+                  <Box
+                    sx={{
+                      px: 1,
+                      py: 0.6,
+                      border: `1px solid ${
+                        pincodeStatus.valid ? "#A5D6A7" : "#EF9A9A"
+                      }`,
+                      backgroundColor: pincodeStatus.valid
+                        ? "#F1F8E9"
+                        : "#FFEBEE",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 0.6,
+                    }}
+                  >
+                    <PlaceOutlined
+                      sx={{
+                        fontSize: 15,
+                        color: pincodeStatus.valid ? "#2E7D32" : "#C62828",
+                        flexShrink: 0,
+                      }}
+                    />
+                    <Typography
+                      sx={{
+                        fontSize: "0.6rem",
+                        fontWeight: 700,
+                        color: pincodeStatus.valid ? "#1B5E20" : "#B71C1C",
+                      }}
+                    >
+                      {pincodeStatus.message}
+                    </Typography>
+                  </Box>
+                </Grid>
+              )}
 
 
               {/* ADDRESS */}
@@ -1063,7 +1430,7 @@ const Checkout = () => {
                   required
                   multiline
                   minRows={2}
-                  label="Delivery Address"
+                  label="House / Street / Landmark Address"
                   name="address"
                   value={form.address}
                   onChange={handleChange}
@@ -1083,6 +1450,24 @@ const Checkout = () => {
                   name="city"
                   value={form.city}
                   onChange={handleChange}
+                  InputProps={{ readOnly: pincodeStatus.valid }}
+                  size="small"
+                  sx={compactFieldSx}
+                />
+              </Grid>
+
+
+              {/* DISTRICT */}
+
+              <Grid size={{ xs: 4, sm: 4 }}>
+                <TextField
+                  fullWidth
+                  required
+                  label="District"
+                  name="district"
+                  value={form.district}
+                  onChange={handleChange}
+                  InputProps={{ readOnly: pincodeStatus.valid }}
                   size="small"
                   sx={compactFieldSx}
                 />
@@ -1099,26 +1484,7 @@ const Checkout = () => {
                   name="state"
                   value={form.state}
                   onChange={handleChange}
-                  size="small"
-                  sx={compactFieldSx}
-                />
-              </Grid>
-
-
-              {/* PINCODE */}
-
-              <Grid size={{ xs: 4, sm: 4 }}>
-                <TextField
-                  fullWidth
-                  required
-                  label="Pincode"
-                  name="pincode"
-                  value={form.pincode}
-                  onChange={handleChange}
-                  inputProps={{
-                    maxLength: 6,
-                    inputMode: "numeric",
-                  }}
+                  InputProps={{ readOnly: pincodeStatus.valid }}
                   size="small"
                   sx={compactFieldSx}
                 />
@@ -1513,6 +1879,7 @@ const Checkout = () => {
               variant="contained"
               disabled={
                 placingOrder ||
+                pincodeLoading ||
                 !items.length ||
                 finalAmount <= 0
               }
